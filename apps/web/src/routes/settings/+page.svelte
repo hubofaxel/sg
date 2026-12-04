@@ -1,4 +1,5 @@
 <script lang="ts">
+import TouchGainControl from '#lib/components/TouchGainControl.svelte';
 import { settings } from '#lib/stores/settings.svelte.js';
 import { resolve } from '$app/paths';
 
@@ -68,6 +69,11 @@ function resetDefaults() {
 			/>
 			<span class="value">{Math.round(settings.value.musicVolume * 100)}%</span>
 		</label>
+	</section>
+
+	<section>
+		<h2>CONTROLS</h2>
+		<TouchGainControl />
 	</section>
 
 	<section>

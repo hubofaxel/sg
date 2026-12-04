@@ -24,8 +24,9 @@ export interface GameMountOptions {
 		touchControlsEnabled?: boolean;
 		/** Control scheme: 'wasd' | 'arrows' | 'touch' */
 		controlScheme?: string;
-		/** Touch input style: 'relative' (1:1 tracking) or 'joystick' (virtual stick) */
+		/** Touch input style: 'relative' (finger tracking) or 'joystick' (virtual stick) */
 		touchStyle?: string;
+		touchGain?: number;
 	};
 }
 
@@ -35,6 +36,7 @@ export interface GameEventMap {
 	death: [];
 	'stage-clear': [stageIndex: number, score: number, currency: number];
 	'scene-change': [scene: string];
+	'debug-visibility': [visible: boolean];
 	ready: [];
 	error: [error: Error];
 }
@@ -45,6 +47,7 @@ export interface RuntimeSettings {
 	sfxVolume: number;
 	musicVolume: number;
 	showFps: boolean;
+	touchGain: number;
 }
 
 /** Handle returned by mountGame — the ONLY public API */

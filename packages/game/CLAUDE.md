@@ -44,7 +44,7 @@ objects via `getData()` — values set by WaveManager from `@sg/content` definit
 | InputIntent | `InputIntent.ts` | Normalized input contract (`moveVector`, `isPositionDelta`, `fireHeld`, `pausePressed`) |
 | KeyboardInput | `KeyboardInput.ts` | Keyboard adapter (cursor + WASD), velocity-based, implements InputAdapter |
 | TouchInput | `TouchInput.ts` | Floating joystick adapter, DOM pointer events, velocity-based |
-| RelativeTouchInput | `RelativeTouchInput.ts` | 1:1 finger tracking adapter, DOM pointer events, position delta-based |
+| RelativeTouchInput | `RelativeTouchInput.ts` | Relative drag anywhere on the canvas with configurable gain, DOM pointer events, position delta-based |
 
 ### Data flow: content → game object → system
 
@@ -99,7 +99,7 @@ Bullet pools eliminate per-frame allocation/GC pressure from rapid-fire projecti
 
 ### Debug overlay
 
-Toggle with backtick key. Samples at ~4Hz when visible (not every frame). Shows: FPS + frame time, pool stats (active/created, high-water mark, growth events), enemy count, active tweens. When hidden, `update()` is a single boolean check.
+Toggle with backtick or enable Show FPS in Settings. The Svelte overlay shows the live touch gain slider while debug is visible. Samples at ~4Hz when visible (not every frame). Shows: FPS + frame time, pool stats (active/created, high-water mark, growth events), enemy count, active tweens. When hidden, `update()` is a single boolean check.
 
 ### Collision groups
 

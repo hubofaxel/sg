@@ -10,6 +10,13 @@ export type ControlScheme = z.infer<typeof ControlSchemeSchema>;
 export const TouchStyleSchema = z.enum(['relative', 'joystick']);
 export type TouchStyle = z.infer<typeof TouchStyleSchema>;
 
+export const TOUCH_GAIN = { min: 0.75, max: 2.5, step: 0.05, default: 1 } as const;
+export const TouchGainSchema = z
+	.number()
+	.min(TOUCH_GAIN.min)
+	.max(TOUCH_GAIN.max)
+	.multipleOf(TOUCH_GAIN.step);
+
 // ---------------------------------------------------------------------------
 // Game settings — persisted to localStorage
 // ---------------------------------------------------------------------------
@@ -28,8 +35,10 @@ export const GameSettingsSchema = z.object({
 	controlScheme: ControlSchemeSchema.default('wasd'),
 	/** Whether touch controls are shown on mobile */
 	touchControlsEnabled: z.boolean().default(true),
-	/** Touch input style: 'relative' (1:1 finger tracking) or 'joystick' (virtual stick) */
+	/** Relative finger tracking or a virtual joystick */
 	touchStyle: TouchStyleSchema.default('relative'),
+	/** Ship travel per unit of relative drag in world coordinates */
+	touchGain: TouchGainSchema.default(TOUCH_GAIN.default),
 
 	// --- Display ---
 	/**

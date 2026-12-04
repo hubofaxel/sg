@@ -48,9 +48,9 @@ interface InputIntent {
 Three adapters:
 - `KeyboardInput` — cursor + WASD, `isPositionDelta: false`, velocity-based
 - `TouchInput` — floating joystick, `isPositionDelta: false`, velocity-based
-- `RelativeTouchInput` — 1:1 finger tracking (Pew Pew style), `isPositionDelta: true`, position delta
+- `RelativeTouchInput` — relative finger tracking with adjustable gain (default 1×), `isPositionDelta: true`, position delta
 
-All use DOM pointer events on the canvas (not Phaser's input system) for reliable touch in Phaser 4.2. All emit `fireHeld: true` unconditionally (auto-fire). Touch adapters restrict activation to left half of canvas (`x < width / 2`).
+Touch adapters listen for DOM pointer events on the canvas. Relative drags start anywhere on the canvas. The floating joystick starts on the left half. The adapters all emit `fireHeld: true` for auto-fire.
 
 **`isPositionDelta` branching in GameScene:** When true, `handleMovement()` applies moveVector as `player.x += delta` (clamped to world bounds). When false, applies as `body.setVelocity(vx, vy)`.
 
@@ -63,10 +63,10 @@ Activation: capability check at mount (`'ontouchstart' in window || navigator.ma
 ## Margin-Based Controls
 
 On wide screens, the safe zone margins serve as touch control zones:
-- **Left margin:** Movement input (RelativeTouchInput). Touch anywhere in the left half activates tracking.
+- **Play surface:** A relative drag starts anywhere on the canvas, including either margin. Touch gain determines ship travel per unit of finger travel.
 - **Right margin:** GameOverlay buttons (pause, mute) positioned in top-right. On 4:3 where margins are zero, buttons fall back to canvas corner.
 
-No DOM gutters — margins are inside the Phaser canvas. GameOverlay uses `pointer-events: none` on its container with `pointer-events: auto` on buttons only.
+No DOM gutters — margins are inside the Phaser canvas. GameOverlay uses `pointer-events: none` on its container with `pointer-events: auto` on its controls and the pause screen.
 
 ## Runtime Settings Transport
 

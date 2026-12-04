@@ -19,6 +19,7 @@ $effect(() => {
 		sfxVolume: s.sfxVolume,
 		musicVolume: s.musicVolume,
 		showFps: s.showFps,
+		touchGain: s.touchGain,
 	});
 });
 
@@ -55,6 +56,7 @@ onMount(() => {
 					touchControlsEnabled: s.touchControlsEnabled,
 					controlScheme: s.controlScheme,
 					touchStyle: s.touchStyle,
+					touchGain: s.touchGain,
 				},
 			});
 

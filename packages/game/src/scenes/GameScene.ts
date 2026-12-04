@@ -234,6 +234,7 @@ export class GameScene extends Phaser.Scene {
 		// Debug overlay — toggle with backtick key
 		this.debugOverlay = new DebugOverlay({
 			scene: this,
+			onVisibilityChange: (visible) => this.eventBus.emit('debug-visibility', visible),
 			playerBullets: this.playerBulletPool,
 			enemyBullets: this.enemyBulletPool,
 			enemies: this.enemies,

@@ -2,6 +2,7 @@
 // mountGame — the ONE public entry point for the Phaser runtime
 // ---------------------------------------------------------------------------
 
+import { TOUCH_GAIN, TouchGainSchema } from '@sg/contracts';
 import * as Phaser from 'phaser';
 import { GameEventBus } from './events';
 import { BootScene, GameScene, MenuScene, PreloadScene } from './scenes/index';
@@ -59,6 +60,11 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	// Stash base path and event bus in the registry so scenes can access them
 	game.registry.set('basePath', options.basePath ?? '');
 	game.registry.set('eventBus', eventBus);
+
+	game.registry.set(
+		'touchGain',
+		TouchGainSchema.safeParse(options.settings?.touchGain).data ?? TOUCH_GAIN.default,
+	);
 
 	// Stash settings in registry so scenes can read them
 	if (options.settings) {
@@ -119,6 +125,8 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		},
 		updateSettings(partial) {
 			for (const [key, value] of Object.entries(partial)) {
+				if (game.registry.get(key) === value) continue;
+				if (key === 'touchGain' && !TouchGainSchema.safeParse(value).success) continue;
 				game.registry.set(key, value);
 			}
 		},

@@ -94,6 +94,8 @@ export {
 	defaultGameSettings,
 	type GameSettings,
 	GameSettingsSchema,
+	TOUCH_GAIN,
+	TouchGainSchema,
 	type TouchStyle,
 	TouchStyleSchema,
 } from './settings/settings.schema';

@@ -10,6 +10,9 @@ function makeMockScene(sceneWidth = 800, sceneHeight = 600) {
 	const canvasListeners: Record<string, Listener[]> = {};
 
 	const canvas = {
+		setPointerCapture: vi.fn(),
+		hasPointerCapture: vi.fn(() => true),
+		releasePointerCapture: vi.fn(),
 		addEventListener: vi.fn((event: string, fn: Listener) => {
 			if (!canvasListeners[event]) canvasListeners[event] = [];
 			canvasListeners[event].push(fn);
@@ -27,7 +30,8 @@ function makeMockScene(sceneWidth = 800, sceneHeight = 600) {
 		input: { on: vi.fn(), off: vi.fn() },
 		add: { graphics: vi.fn() },
 		scale: { width: sceneWidth, height: sceneHeight },
-		game: { canvas },
+		game: { canvas, isPaused: false },
+		registry: { get: vi.fn(() => 1) },
 		emitCanvas(event: string, e: unknown) {
 			for (const fn of canvasListeners[event] ?? []) fn(e);
 		},
@@ -68,10 +72,45 @@ describe('RelativeTouchInput', () => {
 		expect(intent.moveVector.y).toBe(0);
 	});
 
-	it('ignores pointerdown on right half of screen', () => {
+	it('starts a relative drag on the right half at the current ship position', () => {
 		mock.emitCanvas('pointerdown', pointerEvent(1, 500, 300));
-		const intent = adapter.update();
-		expect(intent.moveVector.x).toBe(0);
+		expect(adapter.update().moveVector).toEqual({ x: 0, y: 0 });
+		mock.emitCanvas('pointermove', pointerEvent(1, 600, 300));
+		expect(adapter.update().moveVector).toEqual({ x: 100, y: 0 });
+	});
+
+	it('applies the live gain only to new travel', () => {
+		mock.registry.get.mockReturnValue(1.5);
+		mock.emitCanvas('pointerdown', pointerEvent(1, 500, 300));
+		mock.emitCanvas('pointermove', pointerEvent(1, 600, 260));
+		expect(adapter.update().moveVector).toEqual({ x: 150, y: -60 });
+		player.x += 150;
+		player.y -= 60;
+		mock.registry.get.mockReturnValue(2);
+		mock.emitCanvas('pointermove', pointerEvent(1, 610, 265));
+		expect(adapter.update().moveVector).toEqual({ x: 20, y: 10 });
+	});
+
+	it('ignores touches starting while paused and reanchors after resume', () => {
+		mock.emitCanvas('pointerdown', pointerEvent(1, 750, 400));
+		adapter.clear();
+		expect(mock.game.canvas.releasePointerCapture).toHaveBeenCalledWith(1);
+		mock.game.isPaused = true;
+		mock.emitCanvas('pointerdown', pointerEvent(2, 750, 400));
+		mock.game.isPaused = false;
+		mock.emitCanvas('pointermove', pointerEvent(2, 20, 0));
+		expect(adapter.update().moveVector).toEqual({ x: 0, y: 0 });
+		player.x = 100;
+		mock.emitCanvas('pointerdown', pointerEvent(3, 300, 100));
+		mock.emitCanvas('pointermove', pointerEvent(3, 307, 100));
+		expect(adapter.update().moveVector).toEqual({ x: 7, y: 0 });
+	});
+
+	it('drops its target when capture moves to another element', () => {
+		mock.emitCanvas('pointerdown', pointerEvent(1, 0, 0));
+		mock.emitCanvas('pointermove', pointerEvent(1, 90, 10));
+		mock.emitCanvas('lostpointercapture', pointerEvent(1, 90, 10));
+		expect(adapter.update().moveVector).toEqual({ x: 0, y: 0 });
 	});
 
 	it('1:1 tracking: finger moves 50px right, ship delta is 50px right', () => {

@@ -31,6 +31,41 @@ test.describe('game overlay', () => {
 	});
 });
 
+test('touch gain persists and can be adjusted during play in the debug overlay', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 667, height: 375 });
+	await page.goto('/settings');
+	const slider = page.getByRole('slider', { name: 'Touch gain' });
+	await expect(slider).toBeEnabled();
+	await expect(slider).toHaveValue('1');
+	const box = await slider.boundingBox();
+	expect(box?.width).toBeGreaterThanOrEqual(44);
+	expect(box?.height).toBeGreaterThanOrEqual(44);
+	await slider.press('ArrowRight');
+	await expect(slider).toHaveValue('1.05');
+	await page.reload();
+	await expect(slider).toHaveValue('1.05');
+
+	// Persist the debug setting so a touch-only device can display the live controls.
+	await page.getByRole('button', { name: 'Show FPS', exact: true }).click();
+	await page.goto('/play');
+	await page.locator('[data-game-state="ready"]').waitFor();
+	await page.keyboard.press('Space');
+	await expect(slider).toBeVisible();
+	await expect(slider).toHaveValue('1.05');
+	await slider.press('ArrowRight');
+	await expect(slider).toHaveValue('1.1');
+	await page.getByRole('button', { name: 'Pause game' }).click();
+	await expect(slider).toBeHidden();
+	await page.getByRole('button', { name: 'Resume game' }).last().click();
+	await expect(slider).toHaveValue('1.1');
+	await page.keyboard.press('Backquote');
+	await expect(slider).toBeHidden();
+	await page.goto('/settings');
+	await expect(slider).toHaveValue('1.1');
+});
+
 test.describe('responsive layout', () => {
 	test('home page has no horizontal overflow at 320px', async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 568 });

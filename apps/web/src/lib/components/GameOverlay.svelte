@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { GameHandle } from '@sg/game';
 import { settings } from '../stores/settings.svelte';
+import TouchGainControl from './TouchGainControl.svelte';
 
 interface Props {
 	handle: GameHandle | null;
@@ -10,6 +11,20 @@ let { handle }: Props = $props();
 
 let paused = $state(false);
 let previousVolume = $state(0.8);
+let debugVisible = $state(false);
+
+$effect(() => {
+	const game = handle;
+	if (!game) return;
+	const show = (visible: boolean) => {
+		debugVisible = visible;
+	};
+	game.on('debug-visibility', show);
+	return () => {
+		game.off('debug-visibility', show);
+		debugVisible = false;
+	};
+});
 
 let muted = $derived(settings.value.masterVolume === 0);
 
@@ -74,6 +89,12 @@ function toggleMute() {
 			</button>
 		</div>
 
+		{#if debugVisible && !paused}
+			<div class="gain-panel">
+				<TouchGainControl />
+			</div>
+		{/if}
+
 		{#if paused}
 			<div class="pause-screen">
 				<p class="pause-text">PAUSED</p>
@@ -125,6 +146,16 @@ function toggleMute() {
 	.overlay-btn svg {
 		width: 20px;
 		height: 20px;
+	}
+
+	.gain-panel {
+		position: absolute;
+		bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+		left: calc(8px + env(safe-area-inset-left, 0px));
+		padding: 4px 10px;
+		pointer-events: auto;
+		background: rgba(0, 0, 0, 0.8);
+		border-radius: 4px;
 	}
 
 	.pause-screen {
