@@ -299,7 +299,8 @@ export class WaveManager {
 			return;
 		}
 
-		// All waves cleared — trigger boss encounter
+		// The wave schedule ends here. Boss minions never count toward wave progress.
+		this.stop();
 		this.onBossEncounter(this.stage.bossId);
 	}
 }
