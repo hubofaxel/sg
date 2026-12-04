@@ -87,21 +87,22 @@ await page.setViewportSize({ width: 844, height: 390 });
 // Portrait (swap dimensions)
 await page.setViewportSize({ width: 390, height: 844 });
 
-// Verify rotate overlay appears in portrait
-await expect(page.locator('[data-testid="rotate-overlay"]')).toBeVisible();
+// Legacy campaign on a touch phone: verify its rotate overlay.
+// The portrait pilot stays playable at both viewport sizes.
+await expect(page.getByText('Rotate your device', { exact: true })).toBeVisible();
 
 // Back to landscape — overlay should disappear
 await page.setViewportSize({ width: 844, height: 390 });
-await expect(page.locator('[data-testid="rotate-overlay"]')).not.toBeVisible();
+await expect(page.getByText('Rotate your device', { exact: true })).not.toBeVisible();
 ```
 
 ### Touch interaction
 
 ```typescript
-// Simulate touch on left half of screen (joystick area)
+// Tap the flight field to launch
 await page.touchscreen.tap(200, 300);
 
-// Simulate touch drag (joystick movement)
+// Send a relative drag during flight
 // Note: Playwright touchscreen API is limited — for complex multi-touch,
 // use CDP session:
 const cdp = await page.context().newCDPSession(page);

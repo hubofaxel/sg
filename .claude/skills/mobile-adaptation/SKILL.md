@@ -88,12 +88,9 @@ Per-element pixel floors after clamping:
 
 ## Orientation Strategy
 
-Three layers:
-1. Manifest: `"orientation": "landscape"` (advisory for PWA installs)
-2. Shell overlay: `RotateOverlay.svelte` shown when portrait AND touch device
-3. Game pause: adapter cleared on portrait
+Ship Game targets a portrait playfield. The First Contact pilot supports touch flight and keyboard play. Prompt wording follows the input method. A wide viewport can display the same tall encounter.
 
-No `screen.orientation.lock()`. iOS Safari doesn't support it.
+The legacy campaign uses a landscape manifest hint and a rotate overlay on portrait touch devices. Update its public entry, install hint and associated tests together when the complete portrait campaign is ready. See [the decision and preservation reference](../../../docs/PORTRAIT_DIRECTION.md).
 
 ## Boundary Rules
 

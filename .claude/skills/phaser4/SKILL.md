@@ -54,19 +54,19 @@ Phaser 4.2 Scale Manager emits events on resize and orientation change:
 // Subscribe in scene create()
 this.scale.on('resize', (gameSize: Phaser.Structs.Size, baseSize: Phaser.Structs.Size, displaySize: Phaser.Structs.Size, previousWidth: number, previousHeight: number) => {
   // displaySize = physical pixel dimensions of the rendered canvas
-  // gameSize = the world size (always 800x600 in this project)
+  // gameSize is the active scene size. Read the encounter profile for its authored field.
   // Use displaySize for HUD scaling, touch input regions
 });
 
 this.scale.on(Phaser.Scale.Events.ORIENTATION_CHANGE, (orientation: string) => {
   // orientation is 'landscape-primary', 'portrait-primary', etc.
-  // Use to trigger pause + adapter clear on portrait
+  // Keep the selected pilot field across rotation. Clear held input on pause.
 });
 ```
 
 Display size accessors (read these, don't cache — they update on resize):
 - `this.scale.displaySize.width` / `.height` — canvas display dimensions
-- `this.scale.gameSize.width` / `.height` — world dimensions (800x600)
+- `this.scale.gameSize.width` / `.height` — active scene dimensions
 - `this.scale.getViewPort()` — returns Rectangle with canvas viewport in page coordinates
 
 **Known RC behavior:** Scale Manager `resize` fires on window resize, fullscreen toggle, and orientation change. It may fire multiple times during a single orientation transition — debounce if doing expensive work.

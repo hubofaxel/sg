@@ -6,13 +6,15 @@ Single source of planning truth for the ship-game repo.
 
 ### First Contact pilot
 
-**Decision, December 4, 2026.** Axel and Verlyn want players to learn formations across attempts. The regular campaign will resolve scatter and boss minion positions from a single versioned campaign seed. The run seed controls drops and future card offers. The baseline at `40f4df3` still uses unseeded scatter in 17 of its 43 spawn groups. The [proposed simulation contract](adr/0001-deterministic-sim-core.md) distinguishes this decision from the open field, movement and breach settings.
+**Product direction.** The owner chose portrait for Ship Game on December 4. New encounter and presentation work targets a tall field. The signed landscape reference is `landscape-baseline-2026-12-04` at `b179d8f`. The next playable slice is the complete portrait First Contact launch-to-retry loop. [Design implications, preservation and promotion plan](PORTRAIT_DIRECTION.md)
+
+**Decision, December 4, 2026.** Axel and Verlyn want players to learn formations across attempts. The regular campaign will resolve scatter and boss minion positions from a single versioned campaign seed. The run seed controls drops and future card offers. The baseline at `40f4df3` still uses unseeded scatter in 17 of its 43 spawn groups. The [proposed simulation contract](adr/0001-deterministic-sim-core.md) distinguishes this decision from the open field dimensions, movement and breach settings.
 
 | Order | Deliverable | Evidence needed to advance |
 |---|---|---|
 | Start | Fix the current engine’s boss phase, minion and duplicate-score regressions. In parallel prepare the pilot schema, pure simulation and touch controls. | A real encounter enters both later phases, spawns its own minion, and ends once with one kill award. The opening row and idle escape sequence have characterization fixtures. |
 | Prove the opening | Run First Contact through the same `step` in Node and a flagged Phaser scene. | The same replay produces the same ordered events and hashes in Node, Chromium and WebKit. A mismatched run identifies the first different tick. The normal play route still passes its Pages smoke check. |
-| Play on a phone | Make both orientations playable through all three First Contact waves. Compare gain and follow, then compare the legacy escape penalty with a recoverable breach rule. | Both players try both layouts on the same device. Record their observations and the owner’s choices in the [phone trial](RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial). The owner can then accept or revise the wider architecture. |
+| Play on a phone | Refine the three portrait waves with one-finger movement. Compare gain and follow, then the legacy escape penalty with a recoverable breach rule. | Verify a portrait recording in both browser engines and record control and breach observations in the [phone trial](RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial). The owner can then accept or revise the wider architecture. |
 | Extend | Port both stages, extend the pilot CLI and view, and verify campaign replay before cutover. | One start, defeat and score award per boss. Campaign fixtures agree across supported engines. The owner plays the sim-backed stage on a phone before the default changes. |
 | Tune | Use paired runs for difficulty, then design one draft at a safe break. | Keep the shipping layout in the control group. An optional wave-three study compares candidate layout seeds offline and reports the consequences of a proposed content change. |
 
@@ -30,7 +32,7 @@ Changing the idle input to move right makes the CLI exit 1 at tick 1. The first 
 
 A second scripted pilot followed the oldest live enemy from the normal starting position and cleared all three waves with three lives and 185 points in both fields. The last clear occurred at tick 940 in landscape and 943 in portrait. Both breach rules gave those results. The boss regressions run against the default Phaser scene. It still uses its original randomness for scatter and drops until the campaign migration.
 
-**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The feature branch supplies the boss regression fixtures, tuning schemas, input controls, three-wave simulation and replay comparison. The next owner task is `owner-decisions-feel`. Save each player’s settings, counts and observations before proposing a shipping profile or starting the wider campaign port.
+**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The feature branch supplies the boss regression fixtures, tuning schemas, input controls, three-wave simulation and replay comparison. The next agent task is `portrait-replay-reference`. The owner task `owner-decisions-feel` covers touch feel and recovery on the portrait field. Save each player’s settings, counts and observations before tuning further waves.
 
 | Responsibility | Owner and handoff |
 |---|---|

@@ -6,7 +6,7 @@
 **Baseline:** commit `40f4df3` on `chore/build-runtime-observability`
 **Tasks:** [Implementation and playtest tasks](../tasks.json)
 
-**Decision recorded 2026-12-04.** The regular campaign uses one versioned layout seed. Drops and future draft offers use the run seed. This settles D5 for the regular campaign. The rest of this ADR is proposed. The owners want a playable portrait/landscape comparison on the same phone and an interception rule that allows recovery from a few escapes.
+**Decision recorded 2026-12-04.** The regular campaign uses one versioned layout seed. Drops and future draft offers use the run seed. This settles D5 for the regular campaign. The owner subsequently selected portrait for Ship Game. The overall simulation architecture is still proposed. Design and preservation are recorded in the [portrait direction](../PORTRAIT_DIRECTION.md). The preferred breach design allows a few recoverable escapes.
 
 ## Context
 
@@ -109,7 +109,7 @@ interface SimState {
 
 - Each playable profile fixes its logical dimensions, spawn bounds, ship bounds and start position for the run. The origin is top-left and y grows downward. The replay identifies the profile and hashes its resolved values.
 - Use 800×600 as the landscape comparison profile. Clamping the ship there changes the current wide-screen behavior. Keep the legacy route available to compare access to the side gutters.
-- Build a playable portrait profile for First Contact. Match the opening formations by relative horizontal position and the time available to intercept them. Orientation, shipping bounds and touch defaults are decided in the [same-phone trial](../RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial).
+- Ship Game now targets portrait. First Contact has a 600×800 profile with matched relative opening positions and time to breach. Use the [portrait phone trial](../RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial) to refine shipping bounds and touch defaults.
 
 ### D5. Randomness
 
@@ -427,7 +427,7 @@ The [task list](../tasks.json) owns dependencies and executable checks. These ar
 
 1. Characterize the idle opening, test the boss regressions on the current engine, and prepare touch gain. Schema and core work can begin against the proposed contract for the isolated pilot.
 2. Implement First Contact, record an opening-wave input fixture, and run that fixture through the same core in Node and the flagged Phaser view. Compare tick events and hashes in Chromium and WebKit.
-3. Exercise portrait and landscape, touch gain and breach recovery on one phone. Record both players’ observations and preferred settings. The owner reviews the full ADR at this point.
+3. Exercise the portrait field, touch gain and breach recovery on one phone. Record both players’ observations and preferred settings. The owner reviews the full ADR at this point.
 4. After owner acceptance, extend the core and the pilot view to all 19 waves. Check phase transitions, naturally spawned minions, one defeat and one score award. Extend replay and bot tooling, measure performance and verify the campaign before cutover.
 5. Run the optional offline layout study, then use paired runs for difficulty work. The follow-up card ADR starts with continuity across a stage boundary and a single draft. Agent responsibilities and evidence belong in the [delivery plan](../DELIVERY_PLAN.md#first-contact-pilot).
 

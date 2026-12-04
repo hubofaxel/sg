@@ -4,6 +4,7 @@
 
 | Document | Purpose |
 |----------|---------|
+| [Portrait direction](PORTRAIT_DIRECTION.md) | Owner decision, landscape recovery point, engine-portable assets and the next portrait slice |
 | [Delivery plan](DELIVERY_PLAN.md) | Current priorities, First Contact milestones and agent handoffs |
 | [Task list](tasks.json) | Task owners, dependencies and executable acceptance checks |
 | [ADR-0001](adr/0001-deterministic-sim-core.md) | Proposed simulation and replay contract. The campaign layout and run seed policy is decided. |

@@ -324,7 +324,7 @@
 		},
 		{
 			"id": "sim-m5-cutover",
-			"title": "M5: make the sim the default, delete the legacy rules, update docs",
+			"title": "M5: promote the complete portrait campaign to Play and align install behavior",
 			"priority": 5,
 			"status": "pending",
 			"assignee": "phaser-integrator",
@@ -334,7 +334,8 @@
 				"/play runs the sim-backed scene with no flag; `ls packages/game/src/systems/{WaveManager,BossManager,EnemyMovement,EnemyAttack,DropManager}.ts 2>/dev/null` prints nothing",
 				"`grep -rnE \"Math\\.random|Phaser\\.Math\\.Between\" packages/game/src --include='*.ts' | grep -v '\\.test\\.' | grep -v 'view-only'` prints nothing",
 				"Docs match the code: packages/game/CLAUDE.md systems table, root CLAUDE.md Boundaries, docs/RESPONSIVE_GAMEPLAY.md (selected field and breach profile) and .claude/agents/phaser-integrator.md; `pnpm agents:sync && git diff --exit-code AGENTS.md` exits 0",
-				"`pnpm validate` exits 0 and `pnpm --filter @sg/web exec playwright test sim-replay` passes"
+				"`pnpm validate` exits 0 and `pnpm --filter @sg/web exec playwright test sim-replay` passes",
+				"Home Play, bare /play and the installed-app start path reach the complete portrait campaign. Check that the public route allows portrait touch, wide-screen keyboard play uses the tall field, and the manifest requests portrait. Verify the signed landscape tag still resolves. Update the legacy rotate-overlay tests and agent guidance alongside the route change."
 			],
 			"size": "M",
 			"parent": "sim-core",
@@ -360,16 +361,32 @@
 			"plan": "docs/adr/0001-deterministic-sim-core.md D6"
 		},
 		{
+			"id": "portrait-replay-reference",
+			"title": "Record and verify a portrait reference before retuning First Contact",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "test-runner",
+			"depends": ["sim-first-contact-replay", "first-contact-phone-variants"],
+			"acceptance": [
+				"Check in a portrait recording with resolved 600×800 profile, content hash, sim version, run seed and layout seed. Keep the three landscape recordings readable.",
+				"Run pnpm -s sim replay <portrait-file.jsonl> and reproduce its ordered events, end tick and state hash through the portrait Phaser view in both Chromium and WebKit.",
+				"Capture the portrait opening and breach warning at phone size on the unchanged tuning; use this receipt as the comparison point for the first difficulty change."
+			],
+			"size": "S",
+			"parent": "sim-core",
+			"plan": "docs/PORTRAIT_DIRECTION.md"
+		},
+		{
 			"id": "owner-decisions-feel",
-			"title": "Same-phone playtest and owner choice of field, movement and breach rules",
+			"title": "Portrait phone playtest for movement and breach recovery",
 			"priority": 2,
 			"status": "pending",
 			"assignee": null,
 			"depends": ["first-contact-phone-variants"],
 			"acceptance": [
-				"Record a dated trial under First Contact phone trial in docs/RESPONSIVE_GAMEPLAY.md with phone, browser, commit, field profiles, seeds, follow model, gains and breach rules used.",
-				"Axel and Verlyn each play both orientations on the same phone in opposite order with matched encounter timing and formation. Record re-grips, crossings, escapes and each preference. Exercise a fast crossing and a small correction.",
-				"In the preferred layout, compare a recoverable meter with the legacy life-loss rule and ask each player what triggers and recovers a breach. Record the shipping recommendation or the specific trial to repeat. A decision needs both observations and the owner’s call."
+				"Record a dated portrait phone session under First Contact phone trial in docs/RESPONSIVE_GAMEPLAY.md with phone, browser, commit, profile, seed, follow, gain and breach rule.",
+				"Axel and Verlyn try a fast crossing, a small correction, a re-grip and a retry on the portrait field. Record each player’s observations, crossings, re-grips and escapes. The owner selected portrait on December 4.",
+				"Compare the three-mark meter with one life per escape. Record how players understood the penalty and recovery and the owner’s choice or the specific remaining comparison."
 			],
 			"size": "S",
 			"parent": null,

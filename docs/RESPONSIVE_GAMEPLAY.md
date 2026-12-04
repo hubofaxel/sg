@@ -1,8 +1,8 @@
 # Responsive Gameplay Architecture
 
-This document is the current source of truth for aspect ratio behavior and mobile gameplay visibility.
+Ship Game is designed for portrait. The rendering notes below describe the legacy campaign that still opens at the ordinary Play entry. The pilot and its device checks follow. [Portrait direction and preservation reference](PORTRAIT_DIRECTION.md)
 
-## Goals
+## Legacy campaign goals
 
 - Fill modern landscape phone viewports without side letterboxing where possible.
 - Keep gameplay density and authored enemy patterns consistent across aspect ratios.
@@ -52,33 +52,17 @@ This document is the current source of truth for aspect ratio behavior and mobil
 
 ## First Contact phone trial
 
-**Status on December 4, 2026.** The regular campaign seed policy is settled. The owners will choose orientation, follow behavior, gain and breach parameters after playing the comparison. The default campaign uses the landscape rules above. The pilot runs three First Contact waves in either a landscape (800×600) or portrait (600×800) field. A fresh live link starts in the phone’s current orientation. An explicit field selection persists for the run, including after rotation. Reference recordings use their recorded profile.
+**December 4, 2026.** The owner chose portrait after playing the revised phone build. First Contact uses a 600×800 portrait field. Its 800×600 landscape counterpart stays available for historical replay and future project reference.
 
-Open `/play?engine=sim&runSeed=42` on the phone. Tap the canvas to start. In **Trial controls**, choose the field, follow mode and breach rule, then tap **Restart trial**. Gain applies live. At the end of a run, use **Download replay** before restarting. The panel counts centerline crossings and re-grips after the first touch. Save those counts and the gain with each player’s notes. To serve the build from the Mac on the same Wi-Fi, run `mise exec -- pnpm build:pages`, then `BASE_PATH=/sg mise exec -- pnpm --filter @sg/web preview --host <Mac-Wi-Fi-IP> --port 4185`. On the phone, open `http://<Mac-Wi-Fi-IP>:4185/sg/play?engine=sim&runSeed=42`. Ctrl-C stops the preview.
+For the next phone session open `/play?engine=sim&profile=portrait-trial&runSeed=42`. Tap the field to launch. **Trial controls** sets follow mode and breach rule on restart, applies gain live, and lets you download the completed run. Keep the phone and seed fixed when comparing settings. Record the gain with the replay, which stores the resulting movement inputs. Verify a recording with `pnpm -s sim replay <file.jsonl>`.
 
-A downloaded recording contains the resulting movement inputs and replays in Node with `pnpm -s sim replay <file.jsonl>`.
-
-1. **Prepare a matched encounter.** Start with run seed 42, uncapped follow, gain 1.00 and one life per escape. Keep those settings when switching fields. Check the viewport edges and reach the pause and mute controls in each orientation. The first wave has four drones in a fixed row. Wave three adds six scattered drones and a weaver.
-2. **Compare reach and precision.** On the same phone, each player tries both orientations with the same follow and gain settings. Start the players in opposite orientations. Try a cross-field interception, a small correction between shots, lifting and re-gripping, and resuming after pause. Record anything hidden by the thumb and whether the ship can dodge accurately. Explore gain and capped/uncapped follow one variable at a time.
-3. **Compare the breach rules.** In the preferred layout, compare the one-life-per-escape baseline with the three-mark recovery proposal in [ADR-0001 D14](adr/0001-deterministic-sim-core.md#d14-tuning-data). Ask each player what happened, how they would recover, and whether it felt worth crossing the field for the next enemy. Use those answers to choose or revise the shipping rule.
-4. **Record the result here.** Include the date, commit, phone/browser, seed pair, profile dimensions, follow model, gain and breach settings. For each player and condition record crossings, re-grips, escapes, and a short observation or preference. State the owner’s decision, or the precise comparison to repeat. Record a device observation separately from automated viewport and replay results.
+To serve the build on Wi-Fi, run `mise exec -- pnpm build:pages`, then `BASE_PATH=/sg mise exec -- pnpm --filter @sg/web preview --host <Mac-Wi-Fi-IP> --port 4185`. On the phone, open `http://<Mac-Wi-Fi-IP>:4185/sg/play?engine=sim&profile=portrait-trial&runSeed=42`. Ctrl-C stops the preview.
 
 ### Same-phone observations
 
-**December 4, initial phone feedback.** Portrait looked better because landscape left large empty areas on both sides. Single-finger movement felt good. The phone model, settings, breach preference and individual player results were not reported.
+Before the edge-to-edge presentation update, the owner preferred portrait because landscape had large empty side margins and reported that single-finger movement felt good. After the update, the owner preferred portrait again, selected it for Ship Game and flagged desktop restart instructions appearing on a phone. Device, browser, individual player settings and breach-rule preference were not reported.
 
-The revised pilot extends the starfield and touch surface to the viewport edges. Landscape can place the flight instruments beside the action, and portrait can place them above and below. The authored combat area scales uniformly, keeping ship silhouettes, hitboxes and breach timing aligned. For the next comparison, try starting a drag beside the action in landscape and check that the HUD leaves the Viper and incoming fire easy to see.
-
-Record the date, commit, phone and browser once. Use run seed 42 and layout seed 1 for the first pair. Repeat a row if you change the gain, follow mode or breach rule.
-
-| Player | Field order | Gain / follow / breach | Crossings / re-grips / escapes | What felt easy or difficult? |
-|---|---|---|---|---|
-| Axel | Landscape first | | | |
-| Axel | Portrait second | | | |
-| Verlyn | Portrait first | | | |
-| Verlyn | Landscape second | | | |
-
-After the pair, record each player’s preferred orientation, their explanation of the breach meter and the owner’s decision.
+For the next playtest, record phone, browser, commit, run seed, gain, follow and breach rule. Watch each player intercept across the field, make a small correction, re-grip and retry after losing a flight. In portrait, compare one life per escape with the three-mark meter and clean-wave recovery. Record crossings, re-grips, escapes and what each player believed happened. The remaining owner decision concerns control feel and recovery.
 
 ## Verification Checklist
 

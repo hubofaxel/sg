@@ -68,7 +68,7 @@ const handle = mountGame(element, options);
 
 No Phaser types leak outside `packages/game`. All content validates against `@sg/contracts` schemas at startup.
 
-The three-wave First Contact pilot uses the same 60 Hz simulation in Node and Phaser. Open `/play?engine=sim` and tap the canvas to start. **Trial controls** switches between landscape and portrait, adjusts gain and lets you download a finished run. Each run uses the campaign formation seed. See the [same-phone comparison](docs/RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial).
+The three-wave First Contact pilot uses the same 60 Hz simulation in Node and Phaser. Ship Game’s design target is portrait. Open `/play?engine=sim&profile=portrait-trial&runSeed=42` for the current portrait slice. The ordinary Play entry still runs the complete legacy campaign. **Trial controls** switches between landscape and portrait, adjusts gain and lets you download a finished run. Each run uses the campaign formation seed. See the [portrait direction](docs/PORTRAIT_DIRECTION.md) and the [phone playtest](docs/RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial).
 
 From the repository root, verify a recording with `mise exec -- pnpm -s sim replay packages/sim/golden/first-contact.jsonl`. The same command accepts a recording downloaded from the trial. To check all three reference runs in both browsers, use `mise exec -- pnpm --filter @sg/web exec playwright test sim-replay --project=chromium --project=webkit`. The [delivery plan](docs/DELIVERY_PLAN.md#first-contact-pilot) describes the evidence for extending the pilot.
 

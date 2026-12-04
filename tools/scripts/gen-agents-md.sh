@@ -18,6 +18,8 @@ Read `README.md` for setup and the nearest package guide for the files being cha
 
 Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium and WebKit with `mise exec -- pnpm --filter @sg/web exec playwright install chromium webkit`. To verify a First Contact recording in Node, run `mise exec -- pnpm -s sim replay <file.jsonl>`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials. Run `mise exec -- pnpm observe` for a production-path build and Chromium smoke against the actual Pages files. Read the printed runtime JSONL file and the build log in `.dev-logs/`. In dev, Vite forwards browser warnings and errors to `.dev-logs/vite-dev.log`.
 
+Ship Game targets portrait. Use the [design decision and landscape recovery point](docs/PORTRAIT_DIRECTION.md) for gameplay work. The current landscape manifest, ordinary Play route and legacy rotate tests describe the campaign awaiting migration.
+
 Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find changes and `pnpm audit` to check the resulting lockfile. Keep the public Pages base path in the build smoke test.
 
 ## Agents

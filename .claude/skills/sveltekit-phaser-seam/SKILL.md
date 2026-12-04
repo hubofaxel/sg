@@ -109,7 +109,7 @@ Pause is shell-authoritative. The game never self-pauses. All triggers (visibili
 
 ## Orientation Handling
 
-Shell detects portrait orientation and shows a rotate overlay. `RotateOverlay.svelte` only activates on touch-capable devices (`'ontouchstart' in window || navigator.maxTouchPoints > 0`). Desktop browsers in narrow windows do not trigger the overlay.
+The legacy campaign shell detects portrait orientation and shows a rotate overlay. The portrait pilot accepts either viewport and keeps its authored field for the run. `RotateOverlay.svelte` only activates on touch-capable devices (`'ontouchstart' in window || navigator.maxTouchPoints > 0`). Desktop browsers in narrow windows do not trigger the overlay.
 
 The game-side safety net: GameScene adapter cleared on pause. The shell overlay is the primary enforcement via `RotateOverlay`.
 
