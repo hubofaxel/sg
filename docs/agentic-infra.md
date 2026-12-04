@@ -1,7 +1,7 @@
 # Agentic Infrastructure Plan — ship-game
 
 **Date:** March 14, 2026
-**Status:** Directive (consultant review — no code changes)
+**Status:** Historical design proposal. Current instructions live in [the agent guide](../AGENTS.md), with the active [task list](tasks.json) and [Claude roster](claude-roster.md). References below describe the original March command set.
 **Target runtime:** Claude Code CLI v2.1.x, Opus 4.6, Agent Teams (experimental)
 **Scope:** Context management, state management, observability, MCP, agent roles, roadmap/task architecture
 

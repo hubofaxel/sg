@@ -43,7 +43,7 @@
 			"depends": ["infra-phase4-observability"],
 			"acceptance": [
 				"Agent Teams feature flag enabled",
-				"/vertical-slice uses Agent Teams for parallel work",
+				"Run a current task with independent owners in Claude Agent Teams and record their handoffs and validation results",
 				"TeammateIdle/TaskCompleted hooks run quality gates"
 			],
 			"size": "L",

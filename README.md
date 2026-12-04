@@ -2,7 +2,7 @@
 
 Arcade space shooter built with SvelteKit and Phaser 4.
 
-Web-first, pixel art, data-driven. Play in the browser, install as a PWA.
+Play the full legacy campaign in the browser or try the portrait First Contact pilot. The app has a web manifest. Offline play is pending. [Current capabilities](docs/FEATURE_REGISTER.md)
 
 ## Tech Stack
 
@@ -19,12 +19,16 @@ Web-first, pixel art, data-driven. Play in the browser, install as a PWA.
 ```
 apps/web/          SvelteKit app — routes, UI, static serving
 packages/game/     Phaser 4 runtime — scenes, systems, physics
+packages/sim/      First Contact tick rules and replay
 packages/contracts/ Zod schemas — data contracts for all content
 packages/content/  Level data, enemy stats, weapon tables (JSON)
 packages/ui/       Reusable Svelte 5 components
 tools/asset-gen/   AI asset generation pipeline
 tools/scripts/     Dev server, build, and utility scripts
+tools/sim/         Node recording and replay CLI
 ```
+
+Read the [agent guide](AGENTS.md) for package boundaries, the [system map](docs/SYSTEM_MAP.md) for entry points, and the [feature register](docs/FEATURE_REGISTER.md) for runtime support.
 
 ## Quick Start
 
@@ -34,7 +38,7 @@ mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm dev
 ```
 
-Open [localhost:5173/play](http://localhost:5173/play) to play. Stop the foreground server with Ctrl-C. For the browser suite, install both engines with `mise exec -- pnpm --filter @sg/web exec playwright install chromium webkit`.
+Open [localhost:5173/play](http://localhost:5173/play) for the campaign or [the portrait pilot](http://localhost:5173/play?engine=sim&profile=portrait-trial) for First Contact. Stop the foreground server with Ctrl-C. For the browser suite, install both engines with `mise exec -- pnpm --filter @sg/web exec playwright install chromium webkit`.
 
 The [image production workflow](docs/asset-generation-advice.md) covers reference edits, Viper frame geometry and inspection in Phaser.
 

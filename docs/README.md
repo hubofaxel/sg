@@ -5,6 +5,10 @@
 | Document | Purpose |
 |----------|---------|
 | [Portrait direction](PORTRAIT_DIRECTION.md) | Owner decision, landscape recovery point, engine-portable assets and the next portrait slice |
+| [Portable agent guide](../AGENTS.md) | Working instructions and package guides |
+| [System map](SYSTEM_MAP.md) | Generated inventory of packages, routes, flags, scenes, schemas and asset keys |
+| [Feature register](FEATURE_REGISTER.md) | Reviewed runtime support and evidence for each capability |
+| [Claude roster](claude-roster.md) | Claude-specific agents, skills, hooks and commands |
 | [Delivery plan](DELIVERY_PLAN.md) | Current priorities, First Contact milestones and agent handoffs |
 | [Task list](tasks.json) | Task owners, dependencies and executable acceptance checks |
 | [ADR-0001](adr/0001-deterministic-sim-core.md) | Proposed simulation and replay contract. The campaign layout and run seed policy is decided. |

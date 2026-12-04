@@ -34,7 +34,7 @@ Required information:
 - **source strategy**: One of `generated-final`, `generated-source`, `code-drawn`, `deferred`
 - **owning system**: Which game system consumes this asset
 
-Follow [the image production workflow](../../docs/asset-generation-advice.md) for Sunburst batches and the [asset package guide](../../tools/asset-gen/CLAUDE.md) for audio.
+Follow [the image production workflow](../../docs/asset-generation-advice.md) for Sunburst batches and the [asset package guide](../../tools/asset-gen/AGENTS.md) for audio.
 
 ## Failure recovery
 If any step fails:

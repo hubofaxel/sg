@@ -170,7 +170,7 @@ Derived icons (not in asset catalog — generated via `src/scripts/generate-icon
 
 ### Production workflow
 
-Use the [Sunburst workflow](asset-generation-advice.md) for the pinned model, reference edits, batch receipts, Viper packing and engine review. Audio settings are in the [asset package guide](../tools/asset-gen/CLAUDE.md).
+Use the [Sunburst workflow](asset-generation-advice.md) for the pinned model, reference edits, batch receipts, Viper packing and engine review. Audio settings are in the [asset package guide](../tools/asset-gen/AGENTS.md).
 
 ### Staging flow
 1. `generate` writes to `.work/staging/<key>/<timestamp>/`

@@ -120,4 +120,5 @@ jobs:
           node-version: 26.14.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm awareness:check
       - run: bash tools/scripts/check-boundaries.sh

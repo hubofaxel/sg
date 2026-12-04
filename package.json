@@ -17,7 +17,7 @@
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
-		"validate": "pnpm check && pnpm lint && pnpm build && pnpm test && SG_PREBUILT=1 pnpm test:e2e && pnpm asset:validate && bash tools/scripts/check-boundaries.sh",
+		"validate": "pnpm awareness:check && pnpm check && pnpm lint && pnpm build && pnpm test && SG_PREBUILT=1 pnpm test:e2e && pnpm asset:validate && bash tools/scripts/check-boundaries.sh",
 		"asset:gen": "pnpm --filter @sg/asset-gen cli generate --all",
 		"asset:assemble": "pnpm --filter @sg/asset-gen cli assemble --all",
 		"asset:manifest": "pnpm --filter @sg/asset-gen cli manifest",
@@ -28,7 +28,11 @@
 		"build:pages": "BASE_PATH=${BASE_PATH-/sg} pnpm build",
 		"smoke:pages": "node apps/web/scripts/observe-pages.mjs",
 		"observe": "pnpm build:pages && pnpm smoke:pages",
-		"sim": "node --import tsx tools/sim/src/index.ts"
+		"sim": "node --import tsx tools/sim/src/index.ts",
+		"map": "node tools/scripts/system-map.mjs",
+		"awareness:check": "bash tools/scripts/gen-agents-md.sh --check && node tools/scripts/system-map.mjs --check",
+		"precommit": "bash tools/scripts/precommit.sh",
+		"hooks:install": "bash tools/scripts/install-precommit.sh"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",

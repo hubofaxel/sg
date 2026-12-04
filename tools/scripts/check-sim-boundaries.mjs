@@ -4,7 +4,9 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-const root = fileURLToPath(new URL('../../packages/sim/src/', import.meta.url));
+const root = process.argv[2]
+	? resolve(process.argv[2])
+	: fileURLToPath(new URL('../../packages/sim/src/', import.meta.url));
 const host = new Set(['Date', 'performance', 'setTimeout', 'setInterval', 'requestAnimationFrame']);
 const math = new Set([
 	'random',

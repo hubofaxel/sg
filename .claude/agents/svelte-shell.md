@@ -16,7 +16,7 @@ Responsibilities:
 - GameOverlay.svelte: pause/mute DOM overlay, positioned top-right (falls in right margin on wide screens, canvas corner on 4:3)
 - RotateOverlay.svelte: legacy campaign orientation warning, only on portrait touch devices
 - Settings store: `settings.svelte.ts` — Svelte 5 `$state` runes + localStorage persistence, backed by `GameSettingsSchema` from `@sg/contracts`
-- Local save/load UI: serialize/parse using `SaveGameSchema`
+- Settings persist. `SaveGameSchema` exists for a future gameplay save flow.
 - Touch controls toggle, sound/music toggles, accessibility options
 - Mobile-safe layout with Tailwind 4
 

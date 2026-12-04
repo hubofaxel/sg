@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -eu
+if test "$(git branch --show-current)" = main; then
+  echo 'Commit on a feature branch before landing on main.' >&2
+  exit 1
+fi
+if command -v git-identity-gate >/dev/null 2>&1; then
+  git-identity-gate .
+fi
+# Older branches in this clone may predate the project checks.
+if test -f tools/scripts/precommit.sh; then
+  if command -v mise >/dev/null 2>&1; then
+    exec mise exec -- bash tools/scripts/precommit.sh
+  fi
+  exec bash tools/scripts/precommit.sh
+fi

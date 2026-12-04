@@ -10,16 +10,18 @@ Load this skill when working on any mobile-related task. Source documents:
 - `docs/DELIVERY_PLAN.md` — current status and priorities
 - `docs/archive/mobile-migration-2026/` — historical implementation docs (for reference only)
 
+The pilot renders a fixed field selected at mount. Its shell accepts relative drag outside the controls across the phone surface. The sizing model below describes the legacy campaign.
+
 ## Four Size Domains
 
 | Domain | Owner | Definition |
 |---|---|---|
-| World size | Phaser | Dynamic: height fixed at 600, width computed from container aspect ratio (800-1200). `computeWorldSize()` in `systems/SafeZone.ts`. |
-| Display size | Phaser Scale Manager | Physical pixel dimensions. FIT mode scales the dynamic world into the container. Access via `scale.displaySize`. |
+| World size | Phaser | Dynamic: height fixed at 600, width computed from container aspect ratio (800–1340). `computeWorldSize()` in `systems/SafeZone.ts`. |
+| Display size | Phaser Scale Manager | Displayed canvas dimensions in CSS pixels. FIT mode scales the dynamic world into the container. Access via `scale.displaySize`. |
 | Shell size | SvelteKit / CSS | Browser viewport and DOM layout. Owns safe areas, orientation overlays, fullscreen container. |
-| Margin size | Phaser (safe zone math) | Space between safe zone edges and world edges. On 20:9 phones ~200px per side. On 4:3 devices, zero. Touch control zones on wide screens. |
+| Margin size | Phaser (safe zone math) | Space between safe zone edges and world edges. On 20:9 phones roughly 267 world units per side. On 4:3 devices, zero. Touch control zones on wide screens. |
 
-**World sizing:** `mountGame.ts` measures the container, calls `computeWorldSize()` to get width (800-1200), creates the Phaser game at that size, and calls `setGameSize()` on resize. A centered `SafeZone` (800x600) defines the gameplay density area — all spawning, wave patterns, and boss encounters are authored against this rectangle.
+**World sizing:** `mountGame.ts` measures the container, calls `computeWorldSize()` to get width (800–1340), creates the Phaser game at that size, and calls `setGameSize()` on resize. A centered `SafeZone` (800x600) defines the gameplay density area — all spawning, wave patterns, and boss encounters are authored against this rectangle.
 
 ## SafeZone Architecture
 

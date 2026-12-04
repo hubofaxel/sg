@@ -45,9 +45,8 @@ For a replay or sweep, identify the task, commit, sim version, content hash, fie
 
 ### 1. Agent Teams integration (Phase 5 — experimental)
 
-Full infrastructure plan: `docs/agentic-infra.md`. Phases 1-4 shipped (persistent memory, file-based handoffs, audit query, session tracking, task architecture, observability, MCP scoping). Remaining:
+The original infrastructure proposal is in `docs/agentic-infra.md`. The Claude roster records which agents request project memory. Hook receipts depend on the harness invoking them. Current Claude-specific work includes:
 
-- Multi-agent workflows still require human routing between sessions
 - No auto-dispatch from `/check` to responsible agents
 - Agent Teams feature flag not yet enabled
 - See `docs/agentic-infra.md` §6 and §10 Phase 5 for implementation details
@@ -64,7 +63,7 @@ Current unit tests cover HudScale (9 devices), SafeZone (8 aspect ratios), and S
 ### 3. Ongoing maintenance
 
 - Keep `pnpm validate` green on trunk
-- Keep CLAUDE.md files and agentic config accurate after changes
+- Keep the portable guides, feature register and generated inventories in sync with the implementation
 - Update this plan after each shipped priority
 
 ## March 2026 delivery snapshot

@@ -96,18 +96,13 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "fp=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.file_path // .path // empty' 2>/dev/null); [ -z \"$fp\" ] && exit 0; case \"$fp\" in *.ts|*.tsx|*.svelte|*.js|*.jsx|*.json|*.css) pnpm exec biome check --write \"$fp\" 2>/dev/null || true;; esac",
-						"timeout": 15000
+						"command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/edit-receipt.sh\"",
+						"timeout": 15
 					},
 					{
 						"type": "command",
 						"command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/vite-diagnostics.sh\"",
 						"timeout": 5
-					},
-					{
-						"type": "command",
-						"command": "fp=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.file_path // .path // empty' 2>/dev/null); [ -n \"$fp\" ] && echo \"{\\\"ts\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\",\\\"agent\\\":\\\"${CLAUDE_AGENT_NAME:-main}\\\",\\\"branch\\\":\\\"$(git branch --show-current 2>/dev/null || echo unknown)\\\",\\\"tool\\\":\\\"$CLAUDE_TOOL\\\",\\\"file\\\":\\\"$fp\\\"}\" >> \"${CLAUDE_PROJECT_DIR:-.}/.dev-logs/agent-audit.jsonl\" 2>/dev/null; exit 0",
-						"timeout": 3000
 					}
 				]
 			}

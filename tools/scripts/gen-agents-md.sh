@@ -1,30 +1,23 @@
 #!/usr/bin/env bash
-# Generate AGENTS.md from .claude/ source files.
-# Run: pnpm agents:sync
+# Generate the Claude-specific inventory. AGENTS.md is maintained by hand.
 set -euo pipefail
+export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)"
-
-OUT="AGENTS.md"
-
+target=docs/claude-roster.md
+case "${1-}" in
+  ""|--check) ;;
+  *) echo "Usage: pnpm agents:sync [--check]" >&2; exit 2 ;;
+esac
+OUT="$(mktemp)"
+trap 'rm -f "$OUT"' EXIT
 cat > "$OUT" <<'HEADER'
-# ship-game -- Agentic Configuration
+# Claude Code roster
 
-> Auto-generated from `.claude/` source files. Do not edit manually.
-> Run `pnpm agents:sync` to regenerate.
-
-## Work in this checkout
-
-Read `README.md` for setup and the nearest package guide for the files being changed. Select the intended contributor's checkout before editing. On the shared Mac, verify `git var GIT_AUTHOR_IDENT` and `git gh api user --jq .login` before publishing under that account.
-
-Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium and WebKit with `mise exec -- pnpm --filter @sg/web exec playwright install chromium webkit`. To verify a First Contact recording in Node, run `mise exec -- pnpm -s sim replay <file.jsonl>`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials. Run `mise exec -- pnpm observe` for a production-path build and Chromium smoke against the actual Pages files. Read the printed runtime JSONL file and the build log in `.dev-logs/`. In dev, Vite forwards browser warnings and errors to `.dev-logs/vite-dev.log`.
-
-Ship Game targets portrait. Use the [design decision and landscape recovery point](docs/PORTRAIT_DIRECTION.md) for gameplay work. The current landscape manifest, ordinary Play route and legacy rotate tests describe the campaign awaiting migration.
-
-Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find changes and `pnpm audit` to check the resulting lockfile. Keep the public Pages base path in the build smoke test.
+Generated from the project’s Claude configuration. Run `pnpm agents:sync` after changing agent, skill, command or hook definitions. The [portable agent guide](../AGENTS.md) contains the rules shared across harnesses.
 
 ## Agents
 
-| Agent | Model | Memory | Description |
+| Agent | Model | Memory setting | Description |
 |---|---|---|---|
 HEADER
 
@@ -100,24 +93,10 @@ cat >> "$OUT" <<'SKILLS_HEADER'
 |---|---|
 SKILLS_HEADER
 
-# Parse skill trigger from first non-empty line of each SKILL.md
-for d in .claude/skills/*/; do
-  skill_name="$(basename "$d")"
-  trigger=""
-  if [[ -f "$d/SKILL.md" ]]; then
-    # Read the description line (first line after any frontmatter)
-    in_fm=false
-    while IFS= read -r line; do
-      if [[ "$line" == "---" ]]; then
-        if $in_fm; then in_fm=false; continue; fi
-        in_fm=true; continue
-      fi
-      if ! $in_fm && [[ -n "$line" ]]; then
-        trigger="${line#\#* }"
-        break
-      fi
-    done < "$d/SKILL.md"
-  fi
+# Skills declare their trigger in frontmatter.
+for f in .claude/skills/*/SKILL.md; do
+  skill_name=$(basename "$(dirname "$f")")
+  trigger=$(awk '/^---$/{if (++n == 2) exit} /^description: /{sub(/^description: /,""); print; exit}' "$f")
   printf '| %s | %s |\n' "$skill_name" "$trigger" >> "$OUT"
 done
 
@@ -139,7 +118,8 @@ for (const [event, matchers] of Object.entries(s.hooks || {})) {
       const cmd = h.command || '';
       // Extract a short description from the command
       let desc = cmd;
-      if (cmd.includes('agent-audit')) desc = 'Append to session audit log (.dev-logs/agent-audit.jsonl)';
+      if (cmd.includes('edit-receipt.sh')) desc = 'Record the edited file and run Biome for supported files';
+      else if (cmd.includes('agent-audit')) desc = 'Append to session audit log (.dev-logs/agent-audit.jsonl)';
       else if (cmd.includes('pnpm observe')) desc = 'Locate build and browser diagnostics';
       else if (cmd.includes('vite-diagnostics.sh')) desc = 'Check vite dev log for errors after .svelte/.ts/.js/.css edits';
       else if (cmd.includes('curl') && cmd.includes('localhost')) desc = 'Warn if dev server is not running';
@@ -148,7 +128,7 @@ for (const [event, matchers] of Object.entries(s.hooks || {})) {
       else if (cmd.includes('agent-sessions') && cmd.includes('start')) desc = 'Log subagent start to .dev-logs/agent-sessions.jsonl';
       else if (cmd.includes('agent-sessions') && cmd.includes('stop')) desc = 'Log subagent stop to .dev-logs/agent-sessions.jsonl';
       const matcher = m.matcher || '*';
-      console.log('| ' + event + ' | ' + matcher + ' | ' + desc + ' |');
+      console.log('| ' + event + ' | ' + matcher.replaceAll('|', String.fromCharCode(92) + '|') + ' | ' + desc.replaceAll('|', String.fromCharCode(92) + '|') + ' |');
     }
   }
 }
@@ -170,76 +150,34 @@ for f in .claude/commands/*.md; do
   printf '| /%s | %s |\n' "$cmd_name" "$purpose" >> "$OUT"
 done
 
-echo "" >> "$OUT"
-echo "Note: \`/commit\` is a built-in skill, not a custom command file." >> "$OUT"
 
-# Context budget (computed from actual file word counts)
-cat >> "$OUT" <<'BUDGET_HEADER'
+# Count the root imports, agent definition and declared skill files.
+cat >> "$OUT" <<'BUDGET'
 
-## Context Budget
+## Instruction size
 
-Estimated instruction tokens loaded per agent session (~0.75 tokens/word). Root CLAUDE.md is always loaded.
+Word counts include the shared root guides. Package instructions and runtime context add to these totals.
 
-| Agent | Agent def | Skills | Est. tokens |
-|---|---|---|---|
-BUDGET_HEADER
-
-root_words=$(wc -w < CLAUDE.md 2>/dev/null || echo 0)
-root_tokens=$(( root_words * 3 / 4 ))
-
+| Agent | Declared skills | Words |
+|---|---|---:|
+BUDGET
 for f in .claude/agents/*.md; do
-  name=""
-  skills=()
-  in_frontmatter=false
-  in_skills=false
-  while IFS= read -r line; do
-    if [[ "$line" == "---" ]]; then
-      if $in_frontmatter; then break; fi
-      in_frontmatter=true
-      continue
-    fi
-    if $in_frontmatter; then
-      case "$line" in
-        name:*) name="${line#name: }" ;;
-        skills:*) in_skills=true ;;
-        "  - "*)
-          if $in_skills; then
-            skills+=("${line#  - }")
-          fi
-          ;;
-        *) in_skills=false ;;
-      esac
-    fi
-  done < "$f"
-
-  agent_words=$(wc -w < "$f" 2>/dev/null || echo 0)
-  agent_tokens=$(( agent_words * 3 / 4 ))
-
-  skill_parts=""
-  skill_tokens=0
-  for s in "${skills[@]}"; do
-    sf=".claude/skills/$s/SKILL.md"
-    if [[ -f "$sf" ]]; then
-      sw=$(wc -w < "$sf" 2>/dev/null || echo 0)
-      st=$(( sw * 3 / 4 ))
-      skill_tokens=$(( skill_tokens + st ))
-      if [[ -n "$skill_parts" ]]; then skill_parts+=", "; fi
-      skill_parts+="$s ($st)"
-    fi
-  done
-  [[ -z "$skill_parts" ]] && skill_parts="(none)"
-
-  total=$(( root_tokens + agent_tokens + skill_tokens ))
-  # Round to nearest 100, format as X.Yk
-  rounded=$(( (total + 50) / 100 * 100 ))
-  major=$(( rounded / 1000 ))
-  minor=$(( (rounded % 1000) / 100 ))
-  printf '| %s | %d | %s | ~%d.%dk |\n' "$name" "$agent_tokens" "$skill_parts" "$major" "$minor" >> "$OUT"
+  inputs=(AGENTS.md CLAUDE.md "$f")
+  skills=""
+  while IFS= read -r skill; do
+    inputs+=(".claude/skills/$skill/SKILL.md")
+    skills="${skills:+$skills, }$skill"
+  done < <(awk '/^---$/{if (++n == 2) exit} /^skills:/{inside=1; next} inside && /^  - /{print $2; next} {inside=0}' "$f")
+  words=$(cat "${inputs[@]}" | wc -w)
+  printf '| %s | %s | %d |\n' "$(basename "$f" .md)" "${skills:--}" "$words" >> "$OUT"
 done
 
-cat >> "$OUT" <<'BUDGET_FOOTER'
-
-**Guideline:** Avoid loading more than 2 skills simultaneously. If a task spans multiple skill domains, break it into sequential steps.
-BUDGET_FOOTER
-
-echo "Generated $OUT"
+if [[ "${1-}" == --check ]]; then
+  if ! diff -u "$target" "$OUT"; then
+    echo "Claude roster is stale. Run pnpm agents:sync." >&2
+    exit 1
+  fi
+else
+  cat "$OUT" > "$target"
+  echo "Generated $target"
+fi
