@@ -1,0 +1,17 @@
+{
+	"name": "@sg/sim-cli",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@sg/content": "workspace:*",
+		"@sg/sim": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"typescript": "^6.0.3"
+	}
+}

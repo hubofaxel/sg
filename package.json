@@ -27,13 +27,15 @@
 		"agents:sync": "bash tools/scripts/gen-agents-md.sh",
 		"build:pages": "BASE_PATH=${BASE_PATH-/sg} pnpm build",
 		"smoke:pages": "node apps/web/scripts/observe-pages.mjs",
-		"observe": "pnpm build:pages && pnpm smoke:pages"
+		"observe": "pnpm build:pages && pnpm smoke:pages",
+		"sim": "node --import tsx tools/sim/src/index.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
 		"@playwright/mcp": "0.0.86",
 		"chrome-devtools-mcp": "1.15.0",
 		"typescript": "^6.0.3",
-		"vitest": "^5.1.2"
+		"vitest": "^5.1.2",
+		"tsx": "^4.23.15"
 	}
 }

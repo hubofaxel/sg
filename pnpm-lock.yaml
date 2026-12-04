@@ -194,6 +194,9 @@ importers:
       chrome-devtools-mcp:
         specifier: 1.15.0
         version: 1.15.0
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -284,6 +287,9 @@ importers:
       '@sg/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@sg/sim':
+        specifier: workspace:*
+        version: link:../sim
       phaser:
         specifier: 4.2.1
         version: 4.2.1
@@ -350,6 +356,22 @@ importers:
         version: 6.0.3
 
   tools/scripts: {}
+
+  tools/sim:
+    dependencies:
+      '@sg/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@sg/sim':
+        specifier: workspace:*
+        version: link:../../packages/sim
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
 
 packages:
 

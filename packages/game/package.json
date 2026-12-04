@@ -16,7 +16,8 @@
 	"dependencies": {
 		"@sg/contracts": "workspace:*",
 		"@sg/content": "workspace:*",
-		"phaser": "4.2.1"
+		"phaser": "4.2.1",
+		"@sg/sim": "workspace:*"
 	},
 	"devDependencies": {
 		"typescript": "^6.0.3"
