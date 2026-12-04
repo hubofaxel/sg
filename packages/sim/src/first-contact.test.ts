@@ -71,6 +71,30 @@ it('can intercept all four opening drones without a lost life', () => {
 		275, 1, 40, 3,
 	]);
 });
+it.each([
+	['landscape-baseline', [287, 589, 940]],
+	['portrait-trial', [306, 586, 943]],
+] as const)('clears all three waves with the starter ship in %s', (field, clearTicks) => {
+	for (const breach of ['life', 'meter'] as const) {
+		const sim = createSim({ content, tuning: resolveTuning(field, breach) });
+		const state = initialState(sim, { stageIndex: 0, runSeed: 42 });
+		const events: SimEvent[] = [];
+		expect(state.run.lives).toBe(3);
+		// Track the oldest visible enemy and hold position between targets.
+		while (state.phase === 'playing' && state.tick < 3600) {
+			const x = state.enemies[0]?.x ?? state.player.x;
+			const y = sim.tuning.player.startY;
+			step(sim, state, { move: { mode: 'target', x, y } }, events);
+		}
+		expect(events.filter((e) => e.type === 'wave-cleared').map((e) => e.tick)).toEqual(clearTicks);
+		expect([state.outcome, state.tick, state.run.lives, state.run.score]).toEqual([
+			'pilot-complete',
+			clearTicks[2],
+			3,
+			185,
+		]);
+	}
+});
 it('keeps the six scattered drones fixed across run seeds and completes the three-wave pilot', () => {
 	const traces = Array.from({ length: 20 }, (_, seed) => {
 		const state = start(seed);

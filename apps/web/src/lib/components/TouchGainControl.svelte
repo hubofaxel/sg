@@ -15,7 +15,18 @@ function updateGain(event: Event) {
 
 function handleSliderKey(event: KeyboardEvent) {
 	// Phaser captures arrow keys at window level. Keep native range navigation working.
-	if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
+	if (
+		[
+			'ArrowLeft',
+			'ArrowRight',
+			'ArrowUp',
+			'ArrowDown',
+			'Home',
+			'End',
+			'PageUp',
+			'PageDown',
+		].includes(event.key)
+	) {
 		event.stopPropagation();
 	}
 }

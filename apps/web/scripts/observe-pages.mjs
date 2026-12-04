@@ -96,6 +96,22 @@ try {
 	await page.getByText('PAUSED', { exact: true }).waitFor();
 	record('game-ready', { path: '/play', bootMs });
 
+	await page.goto(`${entry}/play?engine=sim&replay=intercept`);
+	await page.locator('[data-game-state="ready"] canvas').waitFor();
+	await page.keyboard.press('Space');
+	const result = page.locator('[data-replay-status]');
+	await result.waitFor({ timeout: 30000 });
+	assert.equal(
+		await result.getAttribute('data-replay-status'),
+		'passed',
+		(await result.getAttribute('data-replay-error')) ?? 'Pilot replay failed',
+	);
+	const tick = Number(await result.getAttribute('data-replay-tick'));
+	const stateHash = await result.getAttribute('data-replay-hash');
+	assert.ok(Number.isSafeInteger(tick) && tick > 0);
+	assert.match(stateHash ?? '', /^[0-9a-f]{16}$/);
+	record('pilot-replay', { fixture: 'intercept', tick, stateHash });
+
 	assert.equal(errors, 0, 'Runtime errors were recorded');
 	record('result', { status: 'passed', errors });
 	console.log(`${project} passed in ${Math.round(performance.now() - start)} ms`);

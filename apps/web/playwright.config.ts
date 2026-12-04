@@ -15,5 +15,8 @@ export default defineConfig({
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 	},
-	projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+	projects: [
+		{ name: 'chromium', use: { browserName: 'chromium' } },
+		{ name: 'webkit', testMatch: '**/sim-replay.spec.ts', use: { browserName: 'webkit' } },
+	],
 });

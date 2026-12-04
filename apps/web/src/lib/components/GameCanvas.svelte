@@ -1,14 +1,15 @@
 <script lang="ts">
-import type { GameHandle } from '@sg/game';
+import type { GameHandle, PilotOptions } from '@sg/game';
 import { onMount } from 'svelte';
 import { resolve } from '$app/paths';
 import { settings } from '../stores/settings.svelte';
 
 interface Props {
 	onhandle?: (handle: GameHandle | null) => void;
+	pilot?: PilotOptions;
 }
 
-let { onhandle }: Props = $props();
+let { onhandle, pilot }: Props = $props();
 
 // Push runtime-updatable settings to the game when they change
 $effect(() => {
@@ -47,6 +48,7 @@ onMount(() => {
 			if (!mounted) return;
 			const s = settings.value;
 			handle = mountGame(container, {
+				pilot,
 				basePath: resolve('/').replace(/\/$/, ''),
 				settings: {
 					masterVolume: s.masterVolume,
