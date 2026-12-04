@@ -17,6 +17,10 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'chromium', use: { browserName: 'chromium' } },
-		{ name: 'webkit', testMatch: '**/sim-replay.spec.ts', use: { browserName: 'webkit' } },
+		{
+			name: 'webkit',
+			testMatch: ['**/sim-replay.spec.ts', '**/pilot-fit.spec.ts', '**/pilot-grip.spec.ts'],
+			use: { browserName: 'webkit' },
+		},
 	],
 });

@@ -47,7 +47,7 @@ export class BreachFeedback {
 
 	get hint(): string {
 		if (this.rule.penalty === 'life') return 'Each escape costs one life';
-		return `Breaches ${this.marks}/${this.rule.marksPerLife} · ${this.rule.marksPerLife} costs a life · Clean wave −${this.rule.cleanWaveRecovery}`;
+		return `${this.marks}/${this.rule.marksPerLife} marks. Full meter costs a life. Clean wave clears ${this.rule.cleanWaveRecovery}.`;
 	}
 
 	update(spans: readonly WarningSpan[], events: readonly SimEvent[]): BreachCue[] {

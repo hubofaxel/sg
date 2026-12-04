@@ -13,7 +13,7 @@ let replay = $state<ReplayResult>();
 let recording = $state<string>();
 let panelOpen = $state(false);
 const fieldClass =
-	'mb-1 block min-h-11 w-full rounded border border-slate-600 bg-slate-900 px-2 text-base text-white';
+	'mb-1 block min-h-11 w-full rounded border border-[#47677b] bg-slate-900 px-2 text-base text-white';
 
 $effect(() => {
 	const game = handle;
@@ -72,11 +72,11 @@ function containGameKeys(event: KeyboardEvent) {
 </script>
 
 <section
-	class="absolute bottom-[max(.5rem,env(safe-area-inset-bottom))] left-[max(.5rem,env(safe-area-inset-left))] z-30 max-w-[calc(100vw-1rem)] font-mono text-sm text-slate-100"
+	class="absolute bottom-[max(.625rem,env(safe-area-inset-bottom))] left-[max(.625rem,env(safe-area-inset-left))] z-30 max-w-[calc(100vw-1rem)] font-mono text-sm text-slate-100"
 	aria-label="First Contact trial"
 >
 	{#if panelOpen}
-		<div id="trial-panel" class="mb-1 max-h-[calc(100dvh-7.5rem)] w-80 max-w-full overflow-auto overscroll-contain rounded border border-slate-600 bg-[#0a0a1a]/95 p-3">
+		<div id="trial-panel" class="mb-1 max-h-[calc(100dvh-7.5rem)] w-80 max-w-full overflow-auto overscroll-contain rounded border border-[#47677b] bg-[#091423]/95 p-3">
 			<h2 class="font-bold text-white">First Contact trial</h2>
 			{#if pilot.replay}<p class="text-slate-300">Replay · {pilot.replay}</p>{/if}
 			<dl class="my-3 grid grid-cols-3 gap-2 border-y border-slate-700 py-2 text-xs [&_dd]:text-base [&_dd]:font-bold [&_dd]:tabular-nums [&_dd]:text-white">
@@ -117,18 +117,18 @@ function containGameKeys(event: KeyboardEvent) {
 						<input class={fieldClass} type="number" id="trial-runSeed" name="runSeed" min="0" max="4294967295" step="1" required value={pilot.runSeed} onkeydown={containGameKeys} onkeyup={containGameKeys} />
 					</div>
 				</fieldset>
-				<button class="mt-2 min-h-11 w-full rounded bg-emerald-300 px-2 font-bold text-slate-950" type="submit" onkeydown={containGameKeys} onkeyup={containGameKeys}>Restart trial</button>
+				<button class="mt-2 min-h-11 w-full rounded bg-cyan-200 px-2 font-bold text-slate-950" type="submit" onkeydown={containGameKeys} onkeyup={containGameKeys}>Restart trial</button>
 			</form>
 			{#if recording}
-				<a class="mt-1 flex min-h-11 items-center justify-center text-emerald-300 underline" href={recording} download={`first-contact-${pilot.profile}-${pilot.runSeed}.jsonl`}>Download replay</a>
+				<a class="mt-1 flex min-h-11 items-center justify-center text-cyan-200 underline" href={recording} download={`first-contact-${pilot.profile}-${pilot.runSeed}.jsonl`}>Download replay</a>
 			{/if}
 		</div>
 	{/if}
-	<button class="min-h-11 rounded border border-slate-600 bg-[#0a0a1a]/95 px-3" type="button" aria-expanded={panelOpen} aria-controls="trial-panel" onclick={() => (panelOpen = !panelOpen)} onkeydown={containGameKeys} onkeyup={containGameKeys}>
+	<button class="min-h-11 rounded-[3px] border border-[#47677b] bg-[#091423]/95 px-3 text-xs tracking-wide text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-300" type="button" aria-expanded={panelOpen} aria-controls="trial-panel" onclick={() => (panelOpen = !panelOpen)} onkeydown={containGameKeys} onkeyup={containGameKeys}>
 		{panelOpen ? 'Hide trial controls' : 'Trial controls'}
 	</button>
 	{#if replay}
-		<output class="ml-1 rounded bg-[#0a0a1a]/95 px-2 py-1 text-xs" data-replay-status={replay.status} data-replay-tick={replay.tick} data-replay-hash={replay.stateHash} data-replay-error={replay.message}>
+		<output class="ml-1 rounded bg-[#091423]/95 px-2 py-1 text-xs" data-replay-status={replay.status} data-replay-tick={replay.tick} data-replay-hash={replay.stateHash} data-replay-error={replay.message}>
 			Replay {replay.status} at tick {replay.tick}{replay.message ? ` · ${replay.message}` : ''}
 		</output>
 	{/if}

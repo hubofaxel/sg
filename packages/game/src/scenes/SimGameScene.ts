@@ -82,7 +82,7 @@ export class SimGameScene extends Phaser.Scene {
 			if (this.registry.get('touchControlsEnabled') !== false) {
 				this.touch = new RelativeTouchInput();
 				this.touch.setPlayer(this.state.player);
-				this.touch.create(this);
+				this.touch.create(this, this.game.canvas.parentElement ?? this.game.canvas);
 			}
 			this.running = true;
 		}
@@ -169,6 +169,14 @@ export class SimGameScene extends Phaser.Scene {
 			breachMarks: this.field.breach.marks,
 			lives: this.state.run.lives,
 			wave: this.state.progress.waveIndex + 1,
+			flight: {
+				levelName: this.sim.content.campaign.stages[0].levels[0].name,
+				score: this.state.run.score,
+				waves: this.sim.waves.length,
+				maxLives: this.sim.content.ship.baseStats.maxLives,
+				breachHint: this.field.breach.hint,
+				outcome: this.state.outcome,
+			},
 		};
 		const key = JSON.stringify(metrics);
 		if (key === this.lastMetrics) return;

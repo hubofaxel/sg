@@ -19,6 +19,15 @@ export interface TrialMetrics {
 	breachMarks: number;
 	lives: number;
 	wave: number;
+	/** Live display details from the active pilot. Older metric producers can omit them. */
+	flight?: {
+		levelName: string;
+		score: number;
+		waves: number;
+		maxLives: number;
+		breachHint: string;
+		outcome: 'game-over' | 'pilot-complete' | null;
+	};
 }
 
 export interface ReplayResult {

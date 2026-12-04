@@ -78,7 +78,7 @@ onMount(() => {
 });
 </script>
 
-<div bind:this={container} class="game-container" data-game-state={bootState}></div>
+<div bind:this={container} class="game-container" class:pilot={Boolean(pilot)} data-game-state={bootState}></div>
 {#if bootState === 'error'}
 	<p class="game-error" role="alert">Ship Game couldn’t load. Reload the page to try again.</p>
 {/if}
@@ -91,4 +91,5 @@ onMount(() => {
 		background: #000;
 		touch-action: none;
 	}
+	.game-container.pilot { position: relative; background: transparent; }
 </style>

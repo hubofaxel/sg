@@ -5,6 +5,7 @@ import type { InputAdapter, InputIntent } from './InputIntent';
 /** Track one drag on the play surface. DOM overlay controls receive their own pointer events. */
 export class RelativeTouchInput implements InputAdapter {
 	private scene: Phaser.Scene | null = null;
+	private surface: HTMLElement | null = null;
 	private player: { x: number; y: number } | null = null;
 	private grips = 0;
 	private activePointerId: number | null = null;
@@ -32,20 +33,22 @@ export class RelativeTouchInput implements InputAdapter {
 		return this.activePointerId === null ? null : { x: this.targetX, y: this.targetY };
 	}
 
-	create(scene: Phaser.Scene): void {
+	create(scene: Phaser.Scene, surface: HTMLElement = scene.game.canvas): void {
 		this.scene = scene;
 		this.grips = 0;
-		const canvas = scene.game.canvas;
-		canvas.addEventListener('pointerdown', this.pointerDown);
-		canvas.addEventListener('pointermove', this.pointerMove);
-		canvas.addEventListener('pointerup', this.pointerEnd);
-		canvas.addEventListener('pointercancel', this.pointerEnd);
-		canvas.addEventListener('lostpointercapture', this.pointerEnd);
+		this.surface = surface;
+		surface.addEventListener('pointerdown', this.pointerDown);
+		surface.addEventListener('pointermove', this.pointerMove);
+		surface.addEventListener('pointerup', this.pointerEnd);
+		surface.addEventListener('pointercancel', this.pointerEnd);
+		surface.addEventListener('lostpointercapture', this.lostCapture);
 	}
 
 	private pointerDown = (event: PointerEvent): void => {
 		if (!this.scene || this.scene.game.isPaused || !this.player || this.activePointerId !== null)
 			return;
+		const surface = this.surface;
+		if (!surface || (event.target !== surface && event.target !== this.scene.game.canvas)) return;
 		const position = this.toWorldCoords(event);
 		if (!position) return;
 
@@ -55,7 +58,7 @@ export class RelativeTouchInput implements InputAdapter {
 		this.lastY = position.y;
 		this.targetX = this.player.x;
 		this.targetY = this.player.y;
-		this.scene.game.canvas.setPointerCapture(event.pointerId);
+		surface.setPointerCapture(event.pointerId);
 	};
 
 	private pointerMove = (event: PointerEvent): void => {
@@ -75,6 +78,10 @@ export class RelativeTouchInput implements InputAdapter {
 		if (this.activePointerId === event.pointerId) this.clear();
 	};
 
+	private lostCapture = (event: PointerEvent): void => {
+		if (event.target === this.surface) this.pointerEnd(event);
+	};
+
 	update(): InputIntent {
 		if (this.activePointerId !== null && this.player) {
 			this.intent.moveVector.x = this.targetX - this.player.x;
@@ -88,22 +95,23 @@ export class RelativeTouchInput implements InputAdapter {
 		this.activePointerId = null;
 		this.intent.moveVector.x = 0;
 		this.intent.moveVector.y = 0;
-		const canvas = this.scene?.game.canvas;
-		if (pointerId !== null && canvas?.hasPointerCapture(pointerId)) {
-			canvas.releasePointerCapture(pointerId);
+		const surface = this.surface;
+		if (pointerId !== null && surface?.hasPointerCapture(pointerId)) {
+			surface.releasePointerCapture(pointerId);
 		}
 	}
 
 	destroy(): void {
 		this.clear();
-		const canvas = this.scene?.game.canvas;
-		if (canvas) {
-			canvas.removeEventListener('pointerdown', this.pointerDown);
-			canvas.removeEventListener('pointermove', this.pointerMove);
-			canvas.removeEventListener('pointerup', this.pointerEnd);
-			canvas.removeEventListener('pointercancel', this.pointerEnd);
-			canvas.removeEventListener('lostpointercapture', this.pointerEnd);
+		const surface = this.surface;
+		if (surface) {
+			surface.removeEventListener('pointerdown', this.pointerDown);
+			surface.removeEventListener('pointermove', this.pointerMove);
+			surface.removeEventListener('pointerup', this.pointerEnd);
+			surface.removeEventListener('pointercancel', this.pointerEnd);
+			surface.removeEventListener('lostpointercapture', this.lostCapture);
 		}
+		this.surface = null;
 		this.scene = null;
 		this.player = null;
 	}

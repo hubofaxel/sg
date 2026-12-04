@@ -32,8 +32,8 @@ function makeMockScene(sceneWidth = 800, sceneHeight = 600) {
 		scale: { width: sceneWidth, height: sceneHeight },
 		game: { canvas, isPaused: false },
 		registry: { get: vi.fn(() => 1) },
-		emitCanvas(event: string, e: unknown) {
-			for (const fn of canvasListeners[event] ?? []) fn(e);
+		emitCanvas(event: string, e: object) {
+			for (const fn of canvasListeners[event] ?? []) fn({ target: canvas, ...e });
 		},
 	};
 }
@@ -58,6 +58,52 @@ describe('RelativeTouchInput', () => {
 		// biome-ignore lint/suspicious/noExplicitAny: Phaser scene mock
 		adapter.create(mock as any);
 		adapter.setPlayer(player);
+	});
+
+	it('uses the canvas scale for gutter drags and keeps capture on the pilot surface', () => {
+		const pilot = new RelativeTouchInput();
+		const surface = makeMockScene(800, 300);
+		mock.game.canvas.getBoundingClientRect.mockReturnValue({
+			left: 200,
+			top: 0,
+			width: 400,
+			height: 300,
+		});
+		mock.registry.get.mockReturnValue(1.5);
+		// biome-ignore lint/suspicious/noExplicitAny: Phaser scene and DOM surface mocks
+		pilot.create(mock as any, surface.game.canvas as any);
+		pilot.setPlayer(player);
+		surface.emitCanvas('pointerdown', pointerEvent(1, 40, 100));
+		expect(surface.game.canvas.setPointerCapture).toHaveBeenCalledWith(1);
+		surface.emitCanvas('pointermove', pointerEvent(1, 70, 108));
+		expect(pilot.getTarget()).toEqual({ x: 490, y: 524 });
+		// A former capture on a canvas child can bubble after capture moves to its parent.
+		surface.emitCanvas('lostpointercapture', {
+			...pointerEvent(1, 70, 108),
+			target: mock.game.canvas,
+		});
+		expect(pilot.gripCount).toBe(1);
+		expect(pilot.getTarget()).toEqual({ x: 490, y: 524 });
+		pilot.destroy();
+		expect(surface.game.canvas.releasePointerCapture).toHaveBeenCalledWith(1);
+		expect(surface.game.canvas.removeEventListener).toHaveBeenCalledTimes(5);
+	});
+
+	it('accepts a canvas grip and ignores pointerdown bubbling from HUD controls', () => {
+		const pilot = new RelativeTouchInput();
+		const surface = makeMockScene();
+		// biome-ignore lint/suspicious/noExplicitAny: Phaser scene and DOM surface mocks
+		pilot.create(mock as any, surface.game.canvas as any);
+		pilot.setPlayer(player);
+		surface.emitCanvas('pointerdown', {
+			...pointerEvent(1, 700, 20),
+			target: { tagName: 'BUTTON' },
+		});
+		expect(pilot.getTarget()).toBeNull();
+		expect(pilot.gripCount).toBe(0);
+		surface.emitCanvas('pointerdown', { ...pointerEvent(1, 200, 200), target: mock.game.canvas });
+		expect(pilot.getTarget()).toEqual({ x: player.x, y: player.y });
+		expect(pilot.gripCount).toBe(1);
 	});
 
 	it('isPositionDelta is always true', () => {

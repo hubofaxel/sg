@@ -52,7 +52,7 @@ This document is the current source of truth for aspect ratio behavior and mobil
 
 ## First Contact phone trial
 
-**Status on December 4, 2026.** The regular campaign seed policy is settled. The owners will choose orientation, follow behavior, gain and breach parameters after playing the comparison. The default campaign uses the landscape rules above. The pilot runs three First Contact waves in either a landscape (800×600) or portrait (600×800) field.
+**Status on December 4, 2026.** The regular campaign seed policy is settled. The owners will choose orientation, follow behavior, gain and breach parameters after playing the comparison. The default campaign uses the landscape rules above. The pilot runs three First Contact waves in either a landscape (800×600) or portrait (600×800) field. A fresh live link starts in the phone’s current orientation. An explicit field selection persists for the run, including after rotation. Reference recordings use their recorded profile.
 
 Open `/play?engine=sim&runSeed=42` on the phone. Tap the canvas to start. In **Trial controls**, choose the field, follow mode and breach rule, then tap **Restart trial**. Gain applies live. At the end of a run, use **Download replay** before restarting. The panel counts centerline crossings and re-grips after the first touch. Save those counts and the gain with each player’s notes. To serve the build from the Mac on the same Wi-Fi, run `mise exec -- pnpm build:pages`, then `BASE_PATH=/sg mise exec -- pnpm --filter @sg/web preview --host <Mac-Wi-Fi-IP> --port 4185`. On the phone, open `http://<Mac-Wi-Fi-IP>:4185/sg/play?engine=sim&runSeed=42`. Ctrl-C stops the preview.
 
@@ -65,7 +65,11 @@ A downloaded recording contains the resulting movement inputs and replays in Nod
 
 ### Same-phone observations
 
-Awaiting Axel and Verlyn’s playtest. Record the date, commit, phone and browser once. Use run seed 42 and layout seed 1 for the first pair. Repeat a row if you change the gain, follow mode or breach rule.
+**December 4, initial phone feedback.** Portrait looked better because landscape left large empty areas on both sides. Single-finger movement felt good. The phone model, settings, breach preference and individual player results were not reported.
+
+The revised pilot extends the starfield and touch surface to the viewport edges. Landscape can place the flight instruments beside the action, and portrait can place them above and below. The authored combat area scales uniformly, keeping ship silhouettes, hitboxes and breach timing aligned. For the next comparison, try starting a drag beside the action in landscape and check that the HUD leaves the Viper and incoming fire easy to see.
+
+Record the date, commit, phone and browser once. Use run seed 42 and layout seed 1 for the first pair. Repeat a row if you change the gain, follow mode or breach rule.
 
 | Player | Field order | Gain / follow / breach | Crossings / re-grips / escapes | What felt easy or difficult? |
 |---|---|---|---|---|

@@ -37,6 +37,7 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		height: worldHeight,
 		pixelArt: options.pixelArt ?? true,
 		backgroundColor: '#000000',
+		transparent: Boolean(pilot),
 		scale: {
 			mode: Phaser.Scale.FIT,
 			autoCenter: Phaser.Scale.CENTER_BOTH,
