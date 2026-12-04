@@ -39,7 +39,7 @@
 			"title": "Agent Teams integration (Phase 5)",
 			"priority": 3,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["infra-phase4-observability"],
 			"acceptance": [
 				"Agent Teams feature flag enabled",
@@ -150,7 +150,7 @@
 			"title": "Epic: deterministic simulation core (ADR-0001)",
 			"priority": 5,
 			"status": "in-progress",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-m5-cutover"],
 			"acceptance": [
 				"The pilot, owner decision, full campaign, replay and cutover tasks are done. Attach the campaign replay and phone receipts.",
@@ -167,7 +167,7 @@
 			"title": "Owner review: accept ADR-0001",
 			"priority": 2,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-first-contact-replay", "owner-decisions-feel"],
 			"acceptance": [
 				"`grep -c '^\\*\\*Status:\\*\\* Accepted' docs/adr/0001-deterministic-sim-core.md` prints 1",
@@ -183,14 +183,14 @@
 			"title": "Add sim-engineer and balance-analyst agents and the sim-core skill",
 			"priority": 5,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-adr-accept"],
 			"acceptance": [
 				"`ls .claude/agents/sim-engineer.md .claude/agents/balance-analyst.md .claude/skills/sim-core/SKILL.md` lists three files",
 				"sim-engineer owns packages/sim, packages/bots and tools/sim; its skills are sim-core and monorepo-conventions; `grep -c 'phaser4' .claude/agents/sim-engineer.md` prints 0",
 				"balance-analyst may edit packages/content/src/tuning/, docs/balance/ and .dev-logs/sim/ only; its definition says it proposes tuning changes with a sim report and never edits TypeScript under packages/",
 				"The sim-core skill summarizes ADR-0001 D2 to D9, D15 and D17 in under 500 words and links the ADR",
-				"After commit, `pnpm agents:sync && git diff --exit-code AGENTS.md` exits 0 and AGENTS.md lists both agents"
+				"After commit, `pnpm agents:sync && pnpm awareness:check` exits 0 and docs/claude-roster.md lists both agents"
 			],
 			"size": "S",
 			"parent": "sim-core",
@@ -265,7 +265,7 @@
 			"title": "M2: drops, boss and stage progression; full campaign runs headless",
 			"priority": 5,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-adr-accept", "boss-encounter-regression"],
 			"acceptance": [
 				"`pnpm test -- packages/sim` passes",
@@ -287,7 +287,7 @@
 			"title": "M3: extend the pilot replay CLI to the campaign, bots and benchmarks",
 			"priority": 5,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-m2-full-campaign"],
 			"acceptance": [
 				"`pnpm -s sim run --stage 0 --bot idle --seeds 5 --json | jq -es 'length == 5 and all(.[]; .outcome == \"game-over\")'` prints true (stdout is JSON lines only)",
@@ -333,7 +333,7 @@
 				"Owner sign-off is recorded in the notes of .dev-logs/handoffs/<branch>.json: stage 0 played on a phone with engine=sim",
 				"/play runs the sim-backed scene with no flag; `ls packages/game/src/systems/{WaveManager,BossManager,EnemyMovement,EnemyAttack,DropManager}.ts 2>/dev/null` prints nothing",
 				"`grep -rnE \"Math\\.random|Phaser\\.Math\\.Between\" packages/game/src --include='*.ts' | grep -v '\\.test\\.' | grep -v 'view-only'` prints nothing",
-				"Docs match the code: packages/game/CLAUDE.md systems table, root CLAUDE.md Boundaries, docs/RESPONSIVE_GAMEPLAY.md (selected field and breach profile) and .claude/agents/phaser-integrator.md; `pnpm agents:sync && git diff --exit-code AGENTS.md` exits 0",
+				"Docs match the code: packages/game/AGENTS.md, root AGENTS.md boundaries, docs/RESPONSIVE_GAMEPLAY.md (selected field and breach profile) and .claude/agents/phaser-integrator.md; `pnpm agents:sync && pnpm awareness:check` exits 0",
 				"`pnpm validate` exits 0 and `pnpm --filter @sg/web exec playwright test sim-replay` passes",
 				"Home Play, bare /play and the installed-app start path reach the complete portrait campaign. Check that the public route allows portrait touch, wide-screen keyboard play uses the tall field, and the manifest requests portrait. Verify the signed landscape tag still resolves. Update the legacy rotate-overlay tests and agent guidance alongside the route change."
 			],
@@ -361,14 +361,47 @@
 			"plan": "docs/adr/0001-deterministic-sim-core.md D6"
 		},
 		{
+			"id": "portrait-field-comparison",
+			"title": "Prepare matched 3:4 and 9:16 First Contact builds",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": ["first-contact-phone-variants"],
+			"acceptance": [
+				"Provide named trial profiles. On the same viewport and seed, verify identical ship, formation order, gain, follow and breach rule. Verify the first idle escape lands within one simulation tick across profiles.",
+				"Preserve historical profile IDs and replays. Supply a Wi-Fi link for each field plus measurements of canvas bounds, backing pixels, DPR and safe-area fit."
+			],
+			"size": "S",
+			"parent": null,
+			"plan": "docs/RESPONSIVE_GAMEPLAY.md#portrait-field-comparison"
+		},
+		{
+			"id": "owner-portrait-field",
+			"title": "Select the field shape after the same-phone comparison",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "verlyn13",
+			"depends": ["portrait-field-comparison"],
+			"acceptance": [
+				"Play both shapes on the same phone with matched controls. Record the device and browser, field and thumb-deck dimensions, sprite-edge observations, and owner decision in the phone trial notes."
+			],
+			"size": "S",
+			"parent": null,
+			"plan": "docs/RESPONSIVE_GAMEPLAY.md#portrait-field-comparison"
+		},
+		{
 			"id": "portrait-replay-reference",
 			"title": "Record and verify a portrait reference before retuning First Contact",
 			"priority": 2,
 			"status": "pending",
 			"assignee": "test-runner",
-			"depends": ["sim-first-contact-replay", "first-contact-phone-variants"],
+			"depends": [
+				"sim-first-contact-replay",
+				"first-contact-phone-variants",
+				"owner-portrait-field"
+			],
 			"acceptance": [
-				"Check in a portrait recording with resolved 600×800 profile, content hash, sim version, run seed and layout seed. Keep the three landscape recordings readable.",
+				"Check in a portrait recording with selected profile and its resolved field dimensions, content hash, sim version, run seed and layout seed. Keep the three landscape recordings readable.",
 				"Run pnpm -s sim replay <portrait-file.jsonl> and reproduce its ordered events, end tick and state hash through the portrait Phaser view in both Chromium and WebKit.",
 				"Capture the portrait opening and breach warning at phone size on the unchanged tuning; use this receipt as the comparison point for the first difficulty change."
 			],
@@ -381,8 +414,8 @@
 			"title": "Portrait phone playtest for movement and breach recovery",
 			"priority": 2,
 			"status": "pending",
-			"assignee": null,
-			"depends": ["first-contact-phone-variants"],
+			"assignee": "verlyn13",
+			"depends": ["portrait-replay-reference"],
 			"acceptance": [
 				"Record a dated portrait phone session under First Contact phone trial in docs/RESPONSIVE_GAMEPLAY.md with phone, browser, commit, profile, seed, follow, gain and breach rule.",
 				"Axel and Verlyn try a fast crossing, a small correction, a re-grip and a retry on the portrait field. Record each player’s observations, crossings, re-grips and escapes. The owner selected portrait on December 4.",
@@ -397,7 +430,7 @@
 			"title": "Wave lint: minimum ship speed and forced crossing per wave",
 			"priority": 6,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "test-runner",
 			"depends": ["sim-m3-replay-cli"],
 			"acceptance": [
 				"`pnpm -s sim lint-waves --json | jq -es 'length == 19'` prints true: one object per campaign wave with stage, level, wave, enemyCount, minShipSpeed and forcedCrossing",
@@ -414,7 +447,7 @@
 			"title": "Persona bots and thumb model",
 			"priority": 6,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-m3-replay-cli"],
 			"acceptance": [
 				"`pnpm -s sim run --stage 0 --bot <persona> --input <keyboard|touch> --device phone-6.1 --seeds 100 --json` exits 0 for the personas interceptor, dodger, collector and rammer",
@@ -470,7 +503,7 @@
 			"title": "ADR-0002: run state and three-card draft",
 			"priority": 7,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "verlyn13",
 			"depends": ["sim-m2-full-campaign"],
 			"acceptance": [
 				"`docs/adr/0002-run-state-and-card-draft.md` is Proposed and specifies what carries across a stage transition with run.resetPerStage disabled.",
@@ -539,7 +572,7 @@
 			"title": "Study candidate campaign seeds offline using First Contact wave 3",
 			"priority": 6,
 			"status": "pending",
-			"assignee": null,
+			"assignee": "test-runner",
 			"depends": ["sim-m3-replay-cli"],
 			"acceptance": [
 				"Declare candidate layout seeds, a fixed field, policy, run/bot seed pairs and metrics before the sweep. Include the currently configured layout. The fixture contains six scattered drones and one column weaver.",

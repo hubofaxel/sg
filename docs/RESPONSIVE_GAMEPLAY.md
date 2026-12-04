@@ -54,7 +54,7 @@ Ship Game is designed for portrait. The rendering notes below describe the legac
 
 **December 4, 2026.** The owner chose portrait after playing the revised phone build. First Contact uses a 600×800 portrait field. Its 800×600 landscape counterpart stays available for historical replay and future project reference.
 
-For the next phone session open `/play?engine=sim&profile=portrait-trial&runSeed=42`. Tap the field to launch. **Trial controls** sets follow mode and breach rule on restart, applies gain live, and lets you download the completed run. Keep the phone and seed fixed when comparing settings. Record the gain with the replay, which stores the resulting movement inputs. Verify a recording with `pnpm -s sim replay <file.jsonl>`.
+For the existing 3:4 baseline open `/play?engine=sim&profile=portrait-trial&runSeed=42`. Tap the field to launch. **Trial controls** sets follow mode and breach rule on restart, applies gain live, and lets you download the completed run. Keep the phone and seed fixed when comparing settings. Record the gain with the replay, which stores the resulting movement inputs. Verify a recording with `pnpm -s sim replay <file.jsonl>`.
 
 To serve the build on Wi-Fi, run `mise exec -- pnpm build:pages`, then `BASE_PATH=/sg mise exec -- pnpm --filter @sg/web preview --host <Mac-Wi-Fi-IP> --port 4185`. On the phone, open `http://<Mac-Wi-Fi-IP>:4185/sg/play?engine=sim&profile=portrait-trial&runSeed=42`. Ctrl-C stops the preview.
 
@@ -62,7 +62,13 @@ To serve the build on Wi-Fi, run `mise exec -- pnpm build:pages`, then `BASE_PAT
 
 Before the edge-to-edge presentation update, the owner preferred portrait because landscape had large empty side margins and reported that single-finger movement felt good. After the update, the owner preferred portrait again, selected it for Ship Game and flagged desktop restart instructions appearing on a phone. Device, browser, individual player settings and breach-rule preference were not reported.
 
-For the next playtest, record phone, browser, commit, run seed, gain, follow and breach rule. Watch each player intercept across the field, make a small correction, re-grip and retry after losing a flight. In portrait, compare one life per escape with the three-mark meter and clean-wave recovery. Record crossings, re-grips, escapes and what each player believed happened. The remaining owner decision concerns control feel and recovery.
+### Portrait field comparison
+
+Prepare the 3:4 baseline and a 9:16 trial. Use the same phone and browser, Viper, seed 42, formation, starting lives, gain, follow and breach rule. Match the first idle escape within one simulation tick. Record the CSS viewport, field bounds, canvas backing dimensions, device pixel ratio, safe areas and the remaining instrument and thumb space. At 390 CSS pixels wide, a width-limited 3:4 field is 520 pixels tall and 9:16 is about 693. Measure the actual fit in the browser. Inspect the Viper’s bank edges at rest and in motion on the physical screen. Arithmetic alone cannot establish perceived sharpness.
+
+Play the opening and wave three in both fields. Record thumb occlusion, re-grips, room to cross and whether the warning is readable. Record the owner’s field selection before recording the portrait reference or tuning gameplay.
+
+For the subsequent tuning playtest, record phone, browser, commit, run seed, gain, follow and breach rule. Watch each player intercept across the field, make a small correction, re-grip and retry after losing a flight. In portrait, compare one life per escape with the three-mark meter and clean-wave recovery. Record crossings, re-grips, escapes and what each player believed happened. Use the selected field to settle control feel and breach recovery.
 
 ## Verification Checklist
 

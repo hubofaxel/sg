@@ -32,12 +32,12 @@ Changing the idle input to move right makes the CLI exit 1 at tick 1. The first 
 
 A second scripted pilot followed the oldest live enemy from the normal starting position and cleared all three waves with three lives and 185 points in both fields. The last clear occurred at tick 940 in landscape and 943 in portrait. Both breach rules gave those results. The boss regressions run against the default Phaser scene. It still uses its original randomness for scatter and drops until the campaign migration.
 
-**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The feature branch supplies the boss regression fixtures, tuning schemas, input controls, three-wave simulation and replay comparison. The next agent task is `portrait-replay-reference`. The owner task `owner-decisions-feel` covers touch feel and recovery on the portrait field. Save each player’s settings, counts and observations before tuning further waves.
+**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The feature branch supplies the boss regression fixtures, tuning schemas, input controls, three-wave simulation and replay comparison. The next agent task is `portrait-field-comparison`. After the matched 3:4 and 9:16 phone trial, `owner-portrait-field` records the field selection and unblocks `portrait-replay-reference`. The owner task `owner-decisions-feel` covers touch feel and recovery on the portrait field. Save each player’s settings, counts and observations before tuning further waves.
 
 | Responsibility | Owner and handoff |
 |---|---|
 | Content and seeds | `schema-validator` owns schema coverage. Record the resolved layout seed, field profile and content hash. Balance changes include a paired result and the affected waves. |
-| Simulation and CLI | Assign a contributor to unassigned implementation tasks. Keep one owner for tick ordering, entity lifetime and hashing. The proposed `sim-engineer` and `balance-analyst` profiles are a later tooling task. Existing contributors can run the pilot. |
+| Simulation and CLI | Verlyn owns core and CLI implementation until an approved roster change transfers it. Keep one owner for tick ordering, entity lifetime and hashing. The proposed `sim-engineer` and `balance-analyst` profiles are a later tooling task. Existing contributors can run the pilot. |
 | Playable view and UI | `phaser-integrator` owns the scene and input adapter. Coordinate Svelte controls with `svelte-shell`. Hand over the replay, route, settings and the first differing tick when an engine disagrees. |
 | Verification and taste | `test-runner` checks replay outputs, browser diagnostics and production-path smoke. Axel and Verlyn supply the phone observations. The owner decides the shipping controls, breach values and full ADR acceptance. |
 
@@ -100,25 +100,25 @@ Live at https://hubofaxel.github.io/sg/. `@sveltejs/adapter-static`, `BASE_PATH`
 Intro cards, transitions, scene pacing. Currently: MenuScene has fade transitions, GameScene has `cameras.main.fadeIn()` and brief text banners. Missing: per-stage intro card system, choreographed entry sequences.
 
 ### Audio polish
-Boss music crossfade, low-health warning. Currently: AudioManager does stop/start only — no crossfade, no fade-out. `music-boss` and `sfx-low-health` are on disk but zero game code references them. Missing: crossfade in AudioManager, boss music trigger in BossManager, low-health threshold check.
+Boss music crossfade, low-health warning. Currently: AudioManager does stop/start only — no crossfade, no fade-out. The pilot plays `sfx-low-health` as breach feedback. The legacy campaign lacks the low-health warning, and `music-boss` has no runtime consumer. Missing: crossfade in AudioManager, boss music trigger in BossManager, low-health threshold check.
 
 ### PWA polish
 Offline install, low-end performance profiling. Currently: no service worker, no `@vite-pwa/sveltekit`. `pwa-delivery` skill has setup code ready. Missing: Vite PWA plugin integration, service worker registration, Lighthouse baseline.
 
 ### VFX sprites
-Generated hit/death effects. Currently: all effects are code-drawn tweens (flash, shake, scale-up). `sprite-telegraph` is on disk but never instantiated. See `docs/vfx-prompt-library.md` for prompt templates.
+Generated hit/death effects. Currently: all effects are code-drawn tweens (flash, shake, scale-up). The pilot uses `sprite-telegraph` to mark enemies approaching the breach line. See `docs/vfx-prompt-library.md` for prompt templates.
 
 ### Deferred gameplay
 `beam` attack type (in schemas, no `case 'beam'` in EnemyAttack.ts), weak point damage multiplier (no implementation), VFX sprite pools (no pooling for effects).
 
-## Deferred Assets (cataloged, not yet wired)
+## Asset integration by play path
 
 | Key | Phase | Status |
 |-----|-------|--------|
 | `music-boss` | 10 | On disk, composition plan ready |
-| `sfx-low-health` | 10 | On disk |
-| `sfx-telegraph` | 12 | On disk |
-| `sprite-telegraph` | 12 | On disk |
+| `sfx-low-health` | 10 | First Contact pilot |
+| `sfx-telegraph` | 12 | First Contact pilot |
+| `sprite-telegraph` | 12 | First Contact pilot |
 
 ## Planning Rules
 

@@ -416,7 +416,7 @@ The First Contact pilot introduces the engine flag. M4 extends the same view to 
 
 **To revisit**
 
-- Field dimensions and the touch follow model, after the owner decides on device (`owner-decisions-feel`).
+- Field dimensions after `owner-portrait-field`, then the touch follow model after `owner-decisions-feel`.
 - The shipping breach parameters after the same-phone trial, and the first-shot delay once bots can measure it.
 - The damage model and `run.resetPerStage`, in ADR-0002.
 - Typed-array entity storage, only if a D16 budget is missed.

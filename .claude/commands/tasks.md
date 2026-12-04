@@ -21,7 +21,7 @@ Lifecycle: `pending` → `assigned` → `in-progress` → `review` → `done` | 
 - `title`: short description
 - `priority`: integer (1 = highest)
 - `status`: lifecycle state
-- `assignee`: agent name or null
+- `assignee`: existing agent role or accountable contributor (verlyn13 owns the device decisions with Axel). Completed historical tasks can have a null assignee
 - `depends`: array of task ids that must be `done` first
 - `acceptance`: array of concrete acceptance criteria strings
 - `size`: S, M, or L
