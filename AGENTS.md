@@ -7,7 +7,7 @@
 
 Read `README.md` for setup and the nearest package guide for the files being changed. Select the intended contributor's checkout before editing. On the shared Mac, verify `git var GIT_AUTHOR_IDENT` and `git gh api user --jq .login` before publishing under that account.
 
-Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium once with `mise exec -- pnpm --filter @sg/web exec playwright install chromium`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials.
+Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium once with `mise exec -- pnpm --filter @sg/web exec playwright install chromium`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials. Run `mise exec -- pnpm observe` for a production-path build and Chromium smoke against the actual Pages files. Read the printed runtime JSONL file and the build log in `.dev-logs/`. In dev, Vite forwards browser warnings and errors to `.dev-logs/vite-dev.log`.
 
 Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find changes and `pnpm audit` to check the resulting lockfile. Keep the public Pages base path in the build smoke test.
 
@@ -48,7 +48,7 @@ Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find
 
 | Hook | Matcher | Action |
 |---|---|---|
-| SessionStart | startup|resume | Warn if dev server is not running |
+| SessionStart | startup|resume | Locate build and browser diagnostics |
 | SubagentStart | * | Log subagent start to .dev-logs/agent-sessions.jsonl |
 | SubagentStop | * | Log subagent stop to .dev-logs/agent-sessions.jsonl |
 | PreToolUse | Edit|MultiEdit|Write | Block edits on main branch |
@@ -79,8 +79,8 @@ Estimated instruction tokens loaded per agent session (~0.75 tokens/word). Root 
 | Agent | Agent def | Skills | Est. tokens |
 |---|---|---|---|
 | asset-pipeline | 81 | asset-generation (88), monorepo-conventions (165) | ~0.8k |
-| diagnostician | 241 | browser-debugging (474) | ~1.1k |
-| phaser-integrator | 295 | phaser4 (501), sveltekit-phaser-seam (418) | ~1.6k |
+| diagnostician | 241 | browser-debugging (498) | ~1.2k |
+| phaser-integrator | 295 | phaser4 (501), sveltekit-phaser-seam (418) | ~1.7k |
 | pr-shipper | 182 | trunk-based-dev (142) | ~0.8k |
 | schema-validator | 117 | zod4-content-schemas (211) | ~0.8k |
 | svelte-shell | 180 | monorepo-conventions (165), sveltekit-phaser-seam (418) | ~1.2k |

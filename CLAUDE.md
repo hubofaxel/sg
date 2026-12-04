@@ -37,6 +37,8 @@ Agent roster, skills, hooks, commands: `AGENTS.md` (auto-generated — run `pnpm
 
 ## Dev Server (agent observability)
 
+Run `pnpm observe` to test the real Pages artifact and capture browser diagnostics. The README lists log paths and port overrides.
+
 - Start: `bash tools/scripts/dev-server.sh` (logs to `.dev-logs/vite-dev.log`)
 - Check errors: `tail -50 .dev-logs/vite-dev.log`
 - Grep errors: `grep -i "error\|500\|failed" .dev-logs/vite-dev.log | tail -20`

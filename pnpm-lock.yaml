@@ -234,6 +234,9 @@ importers:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
+      sirv:
+        specifier: 3.0.2
+        version: 3.0.2
       svelte:
         specifier: ^5.60.1
         version: 5.60.1

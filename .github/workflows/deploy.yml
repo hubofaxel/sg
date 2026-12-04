@@ -21,9 +21,21 @@ jobs:
           node-version: 26.14.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - run: pnpm --filter @sg/web exec playwright install --with-deps chromium
+      - run: pnpm observe
         env:
           BASE_PATH: "/${{ github.event.repository.name }}"
+      - name: Save build and browser diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: game-pages-diagnostics
+          path: |
+            .dev-logs/vite-build-*
+            .dev-logs/runtime-*.jsonl
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: apps/web/build

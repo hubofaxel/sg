@@ -17,14 +17,17 @@
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
-		"validate": "pnpm check && pnpm lint && pnpm build && pnpm test && pnpm test:e2e && pnpm asset:validate && bash tools/scripts/check-boundaries.sh",
+		"validate": "pnpm check && pnpm lint && pnpm build && pnpm test && SG_PREBUILT=1 pnpm test:e2e && pnpm asset:validate && bash tools/scripts/check-boundaries.sh",
 		"asset:gen": "pnpm --filter @sg/asset-gen cli generate --all",
 		"asset:assemble": "pnpm --filter @sg/asset-gen cli assemble --all",
 		"asset:manifest": "pnpm --filter @sg/asset-gen cli manifest",
 		"asset:validate": "pnpm --filter @sg/asset-gen cli validate",
 		"asset:placeholder": "pnpm --filter @sg/asset-gen cli placeholder --all",
 		"asset:rebuild": "pnpm asset:gen && pnpm asset:assemble && pnpm asset:manifest && pnpm asset:validate",
-		"agents:sync": "bash tools/scripts/gen-agents-md.sh"
+		"agents:sync": "bash tools/scripts/gen-agents-md.sh",
+		"build:pages": "BASE_PATH=${BASE_PATH-/sg} pnpm build",
+		"smoke:pages": "node apps/web/scripts/observe-pages.mjs",
+		"observe": "pnpm build:pages && pnpm smoke:pages"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",

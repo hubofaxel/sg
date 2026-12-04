@@ -16,7 +16,7 @@ cat > "$OUT" <<'HEADER'
 
 Read `README.md` for setup and the nearest package guide for the files being changed. Select the intended contributor's checkout before editing. On the shared Mac, verify `git var GIT_AUTHOR_IDENT` and `git gh api user --jq .login` before publishing under that account.
 
-Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium once with `mise exec -- pnpm --filter @sg/web exec playwright install chromium`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials.
+Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium once with `mise exec -- pnpm --filter @sg/web exec playwright install chromium`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials. Run `mise exec -- pnpm observe` for a production-path build and Chromium smoke against the actual Pages files. Read the printed runtime JSONL file and the build log in `.dev-logs/`. In dev, Vite forwards browser warnings and errors to `.dev-logs/vite-dev.log`.
 
 Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find changes and `pnpm audit` to check the resulting lockfile. Keep the public Pages base path in the build smoke test.
 
@@ -138,7 +138,8 @@ for (const [event, matchers] of Object.entries(s.hooks || {})) {
       // Extract a short description from the command
       let desc = cmd;
       if (cmd.includes('agent-audit')) desc = 'Append to session audit log (.dev-logs/agent-audit.jsonl)';
-      else if (cmd.includes('vite-dev.log')) desc = 'Check vite dev log for errors after .svelte/.ts/.js/.css edits';
+      else if (cmd.includes('pnpm observe')) desc = 'Locate build and browser diagnostics';
+      else if (cmd.includes('vite-diagnostics.sh')) desc = 'Check vite dev log for errors after .svelte/.ts/.js/.css edits';
       else if (cmd.includes('curl') && cmd.includes('localhost')) desc = 'Warn if dev server is not running';
       else if (cmd.includes('branch') && cmd.includes('main')) desc = 'Block edits on main branch';
       else if (cmd.includes('biome')) desc = 'Auto-format with Biome';

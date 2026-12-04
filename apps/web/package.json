@@ -4,9 +4,9 @@
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
+		"dev": "bash ../../tools/scripts/vite.sh dev",
+		"build": "bash ../../tools/scripts/vite.sh build",
+		"preview": "bash ../../tools/scripts/vite.sh preview",
 		"prepare": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
@@ -24,6 +24,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^26.6.11",
+		"sirv": "3.0.2",
 		"svelte": "^5.60.1",
 		"svelte-check": "^4.7.9",
 		"tailwindcss": "^4.3.5",

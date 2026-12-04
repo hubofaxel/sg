@@ -3,7 +3,7 @@ import { type GameSettings, GameSettingsSchema } from '@sg/contracts';
 const STORAGE_KEY = 'sg-settings';
 
 function loadSettings(): GameSettings {
-	if (typeof localStorage === 'undefined') return GameSettingsSchema.parse({});
+	if (typeof window === 'undefined') return GameSettingsSchema.parse({});
 
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY);
@@ -15,7 +15,7 @@ function loadSettings(): GameSettings {
 }
 
 function saveSettings(settings: GameSettings): void {
-	if (typeof localStorage === 'undefined') return;
+	if (typeof window === 'undefined') return;
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
 }
 
