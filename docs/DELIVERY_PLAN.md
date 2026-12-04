@@ -99,7 +99,7 @@ Live at https://hubofaxel.github.io/sg/. `@sveltejs/adapter-static`, `BASE_PATH`
 Intro cards, transitions, scene pacing. Currently: MenuScene has fade transitions, GameScene has `cameras.main.fadeIn()` and brief text banners. Missing: per-stage intro card system, choreographed entry sequences.
 
 ### Audio polish
-Boss music crossfade, low-health warning. Currently: AudioManager does stop/start only — no crossfade, no fade-out. The pilot plays `sfx-low-health` as breach feedback. The legacy campaign lacks the low-health warning, and `music-boss` has no runtime consumer. Missing: crossfade in AudioManager, boss music trigger in BossManager, low-health threshold check.
+Boss music crossfade, low-health warning. Currently: AudioManager does stop/start only — no crossfade, no fade-out. The pilot plays `sfx-low-health` as breach feedback. The legacy campaign lacks the low-health warning, and `music-boss` has no runtime consumer. For integration, review Axel’s tested legacy implementation on `feat/audio-polish` at `7c9b577` against the current boss and audio lifecycle.
 
 ### PWA polish
 Offline install, low-end performance profiling. Currently: no service worker, no `@vite-pwa/sveltekit`. `pwa-delivery` skill has setup code ready. Missing: Vite PWA plugin integration, service worker registration, Lighthouse baseline.
