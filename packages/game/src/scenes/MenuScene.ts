@@ -21,6 +21,7 @@ export class MenuScene extends Phaser.Scene {
 	private resizeListener: (() => void) | null = null;
 	private lastScore: number | undefined;
 	private launching = false;
+	private announcedReady = false;
 
 	constructor() {
 		super({ key: SCENE_KEYS.Menu });
@@ -129,6 +130,11 @@ export class MenuScene extends Phaser.Scene {
 		});
 
 		this.eventBus.emit('scene-change', 'menu');
+		// Startup is complete when the menu can consume the first launch gesture.
+		if (!this.announcedReady) {
+			this.announcedReady = true;
+			this.eventBus.emit('ready');
+		}
 	}
 
 	update(_time: number, delta: number): void {

@@ -45,17 +45,22 @@ export function computeWorldSize(
  * Create a safe zone centered in the world.
  * At 4:3 (800x600), safe zone origin is (0,0) — no offset.
  */
-export function createSafeZone(worldWidth: number, worldHeight: number): SafeZone {
-	const x = (worldWidth - SAFE_ZONE_WIDTH) / 2;
-	const y = (worldHeight - SAFE_ZONE_HEIGHT) / 2;
+export function createSafeZone(
+	worldWidth: number,
+	worldHeight: number,
+	width = SAFE_ZONE_WIDTH,
+	height = SAFE_ZONE_HEIGHT,
+): SafeZone {
+	const x = (worldWidth - width) / 2;
+	const y = (worldHeight - height) / 2;
 	return {
 		x,
 		y,
-		width: SAFE_ZONE_WIDTH,
-		height: SAFE_ZONE_HEIGHT,
-		centerX: x + SAFE_ZONE_WIDTH / 2,
-		centerY: y + SAFE_ZONE_HEIGHT / 2,
-		right: x + SAFE_ZONE_WIDTH,
-		bottom: y + SAFE_ZONE_HEIGHT,
+		width,
+		height,
+		centerX: x + width / 2,
+		centerY: y + height / 2,
+		right: x + width,
+		bottom: y + height,
 	};
 }

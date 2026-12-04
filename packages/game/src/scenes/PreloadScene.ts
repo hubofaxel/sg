@@ -5,7 +5,7 @@ import { SCENE_KEYS } from './index';
 
 /**
  * PreloadScene — fetches the asset manifest and queues all Phaser loader calls.
- * On completion, emits 'ready' to the Svelte shell.
+ * On completion, starts the menu scene.
  */
 export class PreloadScene extends Phaser.Scene {
 	private eventBus!: GameEventBus;
@@ -41,7 +41,6 @@ export class PreloadScene extends Phaser.Scene {
 		}
 
 		this.load.once('complete', () => {
-			this.eventBus.emit('ready');
 			this.scene.start(SCENE_KEYS.Menu);
 		});
 

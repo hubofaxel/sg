@@ -53,7 +53,7 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	});
 
 	// Store world dimensions, safe zone, and hardware insets in registry
-	const safeZone = createSafeZone(worldWidth, worldHeight);
+	const safeZone = createSafeZone(worldWidth, worldHeight, fixedField?.width, fixedField?.height);
 	game.registry.set('worldWidth', worldWidth);
 	game.registry.set('worldHeight', worldHeight);
 	game.registry.set('safeZone', safeZone);
@@ -84,10 +84,12 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	// Resize handler — recompute world size when container changes
 	let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 	const onResize = () => {
-		if (fixedField) return;
 		// Debounce at 100ms to avoid thrashing setGameSize
 		if (resizeTimer) clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(() => {
+			// A phone rotation can move the cutout even when the authored field stays fixed.
+			game.registry.set('safeAreaInsets', getSafeAreaInsets());
+			if (fixedField) return;
 			const cw = container.clientWidth || DEFAULT_WIDTH;
 			const ch = container.clientHeight || DEFAULT_HEIGHT;
 			const newSize = computeWorldSize(cw, ch, minWidth, maxWidth);
@@ -103,7 +105,6 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 			game.registry.set('worldWidth', newSize.width);
 			game.registry.set('worldHeight', newSize.height);
 			game.registry.set('safeZone', newSafeZone);
-			game.registry.set('safeAreaInsets', getSafeAreaInsets());
 		}, 100);
 	};
 
