@@ -20,6 +20,15 @@ export class AudioManager {
 	private musicVol: number;
 	private baseMusicVol = 0.3;
 
+	/** Track being faded out during a crossfade (cleaned up on completion) */
+	private fadingOutMusic: Phaser.Sound.BaseSound | null = null;
+	private fadeTween: Phaser.Tweens.Tween | null = null;
+	private crossfadeTween: Phaser.Tweens.Tween | null = null;
+
+	/** Looping SFX instance (e.g. low-health warning) */
+	private loopingSfx: Phaser.Sound.BaseSound | null = null;
+	private loopingSfxKey: string | null = null;
+
 	// biome-ignore lint/suspicious/noExplicitAny: Phaser registry event callbacks use varying signatures
 	private registryListeners: Array<{ event: string; fn: (...args: any[]) => void }> = [];
 
@@ -70,6 +79,91 @@ export class AudioManager {
 		this.musicKey = key;
 	}
 
+	/** Crossfade from current music to a new track over `duration` ms */
+	crossfadeMusic(newKey: string, duration = 1500, volume = 0.3): void {
+		if (this.musicKey === newKey && this.music?.isPlaying) return;
+		if (!this.scene.cache.audio.exists(newKey)) return;
+
+		// Cancel any in-flight crossfade
+		this.cleanupFadingMusic();
+
+		// Move current music to fading-out slot
+		if (this.music?.isPlaying) {
+			this.fadingOutMusic = this.music;
+			this.fadeTween = this.scene.tweens.add({
+				targets: this.fadingOutMusic,
+				volume: 0,
+				duration,
+				ease: 'Sine.easeOut',
+				onComplete: () => {
+					this.cleanupFadingMusic();
+				},
+			});
+		}
+
+		// Start new track at zero volume and fade in
+		this.baseMusicVol = volume;
+		const targetVol = volume * this.musicVol * this.masterVol;
+		this.music = this.scene.sound.add(newKey, { loop: true, volume: 0 });
+		this.music.play();
+		this.musicKey = newKey;
+
+		this.crossfadeTween = this.scene.tweens.add({
+			targets: this.music,
+			volume: targetVol,
+			duration,
+			ease: 'Sine.easeIn',
+			onComplete: () => {
+				this.crossfadeTween = null;
+			},
+		});
+	}
+
+	/** Fade out current music over `duration` ms, then stop */
+	fadeOutMusic(duration = 1000): void {
+		if (!this.music?.isPlaying) return;
+
+		// Cancel any in-flight crossfade on the incoming track
+		if (this.crossfadeTween) {
+			this.crossfadeTween.stop();
+			this.crossfadeTween = null;
+		}
+
+		this.fadeTween = this.scene.tweens.add({
+			targets: this.music,
+			volume: 0,
+			duration,
+			ease: 'Sine.easeOut',
+			onComplete: () => {
+				this.stopMusic();
+				this.fadeTween = null;
+			},
+		});
+	}
+
+	/** Start a looping SFX (e.g. low-health heartbeat). Only one at a time. */
+	startLoopingSfx(key: string, volume = 0.4): void {
+		if (this.loopingSfxKey === key && this.loopingSfx?.isPlaying) return;
+		this.stopLoopingSfx();
+
+		if (!this.scene.cache.audio.exists(key)) return;
+
+		const effectiveVol = volume * this.sfxVol * this.masterVol;
+		this.loopingSfx = this.scene.sound.add(key, { loop: true, volume: effectiveVol });
+		this.loopingSfx.play();
+		this.loopingSfxKey = key;
+	}
+
+	/** Stop looping SFX */
+	stopLoopingSfx(): void {
+		if (this.loopingSfx) {
+			this.loopingSfx.stop();
+			this.loopingSfx.destroy();
+			this.loopingSfx = null;
+			this.loopingSfxKey = null;
+		}
+	}
+
 	/** Update volume levels at runtime (e.g. from settings change) */
 	setVolumes(volumes: Partial<AudioVolumes>): void {
 		if (volumes.master !== undefined) this.masterVol = volumes.master;
@@ -81,6 +175,14 @@ export class AudioManager {
 			const webAudio = this.music as Phaser.Sound.WebAudioSound;
 			if (typeof webAudio.setVolume === 'function') {
 				webAudio.setVolume(this.baseMusicVol * this.musicVol * this.masterVol);
+			}
+		}
+
+		// Apply to looping SFX
+		if (this.loopingSfx?.isPlaying) {
+			const webAudio = this.loopingSfx as Phaser.Sound.WebAudioSound;
+			if (typeof webAudio.setVolume === 'function') {
+				webAudio.setVolume(0.4 * this.sfxVol * this.masterVol);
 			}
 		}
 	}
@@ -97,10 +199,28 @@ export class AudioManager {
 
 	/** Clean up on scene shutdown */
 	destroy(): void {
+		this.cleanupFadingMusic();
+		if (this.crossfadeTween) {
+			this.crossfadeTween.stop();
+			this.crossfadeTween = null;
+		}
 		this.stopMusic();
+		this.stopLoopingSfx();
 		for (const { event, fn } of this.registryListeners) {
 			this.scene.registry.events.off(event, fn);
 		}
 		this.registryListeners.length = 0;
+	}
+
+	private cleanupFadingMusic(): void {
+		if (this.fadeTween) {
+			this.fadeTween.stop();
+			this.fadeTween = null;
+		}
+		if (this.fadingOutMusic) {
+			this.fadingOutMusic.stop();
+			this.fadingOutMusic.destroy();
+			this.fadingOutMusic = null;
+		}
 	}
 }

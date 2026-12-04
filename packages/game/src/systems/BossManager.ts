@@ -1,6 +1,7 @@
 import { bosses, v1Enemies } from '@sg/content';
 import type { Boss, BossPhase, Enemy } from '@sg/contracts';
 import * as Phaser from 'phaser';
+import type { AudioManager } from './AudioManager';
 import { screenShake } from './CombatFeedback';
 import { BOSS_LABEL_MIN_PX, computeTextScaleFactor, scaleFontSize } from './HudScale';
 import type { SafeAreaInsets } from './SafeAreaInsets';
@@ -20,6 +21,7 @@ export interface BossManagerConfig {
 	screenHeight: number;
 	/** Safe zone for centering boss and constraining minion spawns */
 	safeZone?: SafeZone;
+	audioManager: AudioManager;
 	onBossDefeated: () => void;
 	onMinionSpawned: (
 		enemy: Phaser.GameObjects.Sprite | Phaser.GameObjects.Rectangle,
@@ -34,6 +36,7 @@ export class BossManager {
 	private screenWidth: number;
 	private screenHeight: number;
 	private safeZone: SafeZone | undefined;
+	private audioManager: AudioManager;
 	private onBossDefeated: () => void;
 	private onMinionSpawned: BossManagerConfig['onMinionSpawned'];
 
@@ -56,6 +59,7 @@ export class BossManager {
 		this.screenWidth = config.screenWidth;
 		this.screenHeight = config.screenHeight;
 		this.safeZone = config.safeZone;
+		this.audioManager = config.audioManager;
 		this.onBossDefeated = config.onBossDefeated;
 		this.onMinionSpawned = config.onMinionSpawned;
 
@@ -231,6 +235,9 @@ export class BossManager {
 				body.setImmovable(false);
 				this.bossSprite.setData('spawnTime', this.scene.time.now);
 				this.startMinionSpawns();
+
+				// Crossfade to boss music once the boss is in position
+				this.audioManager.crossfadeMusic('music-boss', 1500, 0.35);
 			},
 		});
 

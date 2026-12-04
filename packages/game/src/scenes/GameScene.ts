@@ -55,6 +55,7 @@ export class GameScene extends Phaser.Scene {
 	private weaponStats!: WeaponLevelStats;
 	private stageClear = false;
 	private stageIndex = 0;
+	private lowHealthWarning = false;
 	private onGamePause: (() => void) | null = null;
 	// biome-ignore lint/suspicious/noExplicitAny: Phaser registry event callbacks use varying signatures
 	private registryListeners: Array<{ event: string; fn: (...args: any[]) => void }> = [];
@@ -71,6 +72,7 @@ export class GameScene extends Phaser.Scene {
 		this.invincible = false;
 		this.gameOver = false;
 		this.stageClear = false;
+		this.lowHealthWarning = false;
 		this.bossManager = null;
 		this.weaponStats = DEFAULT_WEAPON.levels[WEAPON_LEVEL - 1];
 		this.stageIndex = data?.stageIndex ?? 0;
@@ -484,6 +486,12 @@ export class GameScene extends Phaser.Scene {
 			return;
 		}
 
+		// Start low-health warning heartbeat when down to last life
+		if (this.lives === 1 && !this.lowHealthWarning) {
+			this.lowHealthWarning = true;
+			this.audioManager.startLoopingSfx('sfx-low-health', 0.4);
+		}
+
 		this.invincible = true;
 		this.tweens.add({
 			targets: this.player,
@@ -505,8 +513,9 @@ export class GameScene extends Phaser.Scene {
 		this.playerBulletPool.releaseAll();
 		this.enemyBulletPool.releaseAll();
 		this.dropManager.releaseAll();
+		this.audioManager.stopLoopingSfx();
 		this.audioManager.playSfx('sfx-player-death', 0.6);
-		this.audioManager.stopMusic();
+		this.audioManager.fadeOutMusic(800);
 		this.player.setAlpha(0.3);
 
 		this.eventBus.emit('death');
@@ -526,6 +535,7 @@ export class GameScene extends Phaser.Scene {
 			screenWidth: width,
 			screenHeight: height,
 			safeZone: sz,
+			audioManager: this.audioManager,
 			onBossDefeated: () => {
 				// Boss drops — guaranteed per content data
 				const bossObj = this.bossManager?.bossGameObject;
@@ -568,7 +578,8 @@ export class GameScene extends Phaser.Scene {
 		this.playerBulletPool.releaseAll();
 		this.enemyBulletPool.releaseAll();
 		// Don't releaseAll drops on stage clear — let player collect remaining pickups
-		this.audioManager.stopMusic();
+		this.audioManager.stopLoopingSfx();
+		this.audioManager.fadeOutMusic(1200);
 		this.audioManager.playSfx('sfx-stage-clear', 0.6);
 
 		// Award stage clear reward
