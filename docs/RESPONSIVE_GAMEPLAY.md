@@ -44,7 +44,7 @@ This document is the current source of truth for aspect ratio behavior and mobil
 - Dynamic text layout updates on resize for gameplay HUD and menu scene.
   - Implementations: `HudManager.ts`, `MenuScene.ts`
 
-## Current Constraints
+## Default campaign constraints
 
 - World height remains fixed at `600` for gameplay consistency.
 - Portrait play is not supported; rotate overlay is the expected UX for portrait orientation.
@@ -52,12 +52,29 @@ This document is the current source of truth for aspect ratio behavior and mobil
 
 ## First Contact phone trial
 
-**Status on December 4, 2026.** The regular campaign seed policy is settled. The owners will choose orientation, follow behavior, gain and breach parameters after playing the comparison. The current landscape route is the baseline. The two field profiles below are pilot work.
+**Status on December 4, 2026.** The regular campaign seed policy is settled. The owners will choose orientation, follow behavior, gain and breach parameters after playing the comparison. The default campaign uses the landscape rules above. The pilot runs three First Contact waves in either a landscape (800×600) or portrait (600×800) field.
 
-1. **Prepare a matched encounter.** Keep one landscape comparison at 800×600. Give portrait its own playable field, start position and spawn bounds. Test the real rotate overlay, viewport safe areas and pause/mute controls. Keep relative spawn positions, time to the breach line, layout seed and run seed comparable. Record both profiles. The first wave has four drones in a fixed row. Wave three adds six scattered drones and a weaver.
+Open `/play?engine=sim&runSeed=42` on the phone. Tap the canvas to start. In **Trial controls**, choose the field, follow mode and breach rule, then tap **Restart trial**. Gain applies live. At the end of a run, use **Download replay** before restarting. The panel counts centerline crossings and re-grips after the first touch. Save those counts and the gain with each player’s notes. To serve the build from the Mac on the same Wi-Fi, run `mise exec -- pnpm build:pages`, then `BASE_PATH=/sg mise exec -- pnpm --filter @sg/web preview --host <Mac-Wi-Fi-IP> --port 4185`. On the phone, open `http://<Mac-Wi-Fi-IP>:4185/sg/play?engine=sim&runSeed=42`. Ctrl-C stops the preview.
+
+A downloaded recording contains the resulting movement inputs and replays in Node with `pnpm -s sim replay <file.jsonl>`.
+
+1. **Prepare a matched encounter.** Start with run seed 42, uncapped follow, gain 1.00 and one life per escape. Keep those settings when switching fields. Check the viewport edges and reach the pause and mute controls in each orientation. The first wave has four drones in a fixed row. Wave three adds six scattered drones and a weaver.
 2. **Compare reach and precision.** On the same phone, each player tries both orientations with the same follow and gain settings. Start the players in opposite orientations. Try a cross-field interception, a small correction between shots, lifting and re-gripping, and resuming after pause. Record anything hidden by the thumb and whether the ship can dodge accurately. Explore gain and capped/uncapped follow one variable at a time.
 3. **Compare the breach rules.** In the preferred layout, compare the one-life-per-escape baseline with the three-mark recovery proposal in [ADR-0001 D14](adr/0001-deterministic-sim-core.md#d14-tuning-data). Ask each player what happened, how they would recover, and whether it felt worth crossing the field for the next enemy. Use those answers to choose or revise the shipping rule.
 4. **Record the result here.** Include the date, commit, phone/browser, seed pair, profile dimensions, follow model, gain and breach settings. For each player and condition record crossings, re-grips, escapes, and a short observation or preference. State the owner’s decision, or the precise comparison to repeat. Record a device observation separately from automated viewport and replay results.
+
+### Same-phone observations
+
+Awaiting Axel and Verlyn’s playtest. Record the date, commit, phone and browser once. Use run seed 42 and layout seed 1 for the first pair. Repeat a row if you change the gain, follow mode or breach rule.
+
+| Player | Field order | Gain / follow / breach | Crossings / re-grips / escapes | What felt easy or difficult? |
+|---|---|---|---|---|
+| Axel | Landscape first | | | |
+| Axel | Portrait second | | | |
+| Verlyn | Portrait first | | | |
+| Verlyn | Landscape second | | | |
+
+After the pair, record each player’s preferred orientation, their explanation of the breach meter and the owner’s decision.
 
 ## Verification Checklist
 

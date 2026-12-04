@@ -242,19 +242,17 @@ render(state, events)         # position sprites, play feedback, update HUD
 
 ### D13. Replay format
 
-JSON Lines. A header, run-length encoded inputs, a checkpoint hash every 600 ticks, and an end record. The input encoding shown is indicative:
+The First Contact pilot implements version 1 as JSON Lines. The first record identifies the simulation and run. Run-length encoded inputs follow. Each tick has a state hash, the hashes of changed top-level state fields, and any ordered events. The last record stores the final tick, state hash and outcome. The short interception and sweep fixtures end while the run is still playing.
 
-```
-{"format":"sg-replay","version":1,"simVersion":1,"contentHash":"…","fieldProfile":"landscape-baseline","layoutSeed":1,"runSeed":42,"stageIndex":0}
-{"n":120,"move":["v",0,0]}
-{"n":1,"move":["t",184,520]}
-{"t":600,"h":"9f2c…"}
-{"end":true,"t":4310,"h":"…","outcome":"game-over"}
+The header from the [idle fixture](../../packages/sim/golden/first-contact.jsonl) is:
+
+```json
+{"format":"sg-replay","version":1,"simVersion":1,"contentHash":"66573e7e18e8f8ba","fieldProfile":"landscape-baseline","breach":"life","follow":"uncapped","layoutSeed":1,"runSeed":42,"stageIndex":0}
 ```
 
-`contentHash` includes the resolved content, layout seed, field profile and tuning (including breach and follow rules). Playback checks the header against these inputs and the sim version. Recorded touch targets already include gain. Save gain and device information with a phone trial so the control settings can be reproduced.
+`contentHash` covers resolved content and tuning. Playback compares the header with the current simulation before advancing. Each touch input stores its absolute target after gain. A one-shot action occupies exactly one tick. Record gain and device information with the phone observations.
 
-For the pilot, compare per-tick state hashes and ordered events in Node, Chromium and WebKit. Report the first differing tick and event or state field. Long replays may store sparse checkpoints and rerun the differing interval against a reference trace for diagnosis.
+The CLI and the Phaser scene report the first differing tick and event or state field. The three pilot recordings agree in Node, Chromium and WebKit. For longer campaign replays, D13 proposes sparse checkpoints every 600 ticks and a reference trace to diagnose the affected interval. Campaign replay work will determine how the format represents those checkpoints.
 
 ### D14. Tuning data
 

@@ -34,7 +34,7 @@ mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm dev
 ```
 
-Open [localhost:5173/play](http://localhost:5173/play) to play. Stop the foreground server with Ctrl-C. Before the first browser test, run `mise exec -- pnpm --filter @sg/web exec playwright install chromium`.
+Open [localhost:5173/play](http://localhost:5173/play) to play. Stop the foreground server with Ctrl-C. For the browser suite, install both engines with `mise exec -- pnpm --filter @sg/web exec playwright install chromium webkit`.
 
 The [image production workflow](docs/asset-generation-advice.md) covers reference edits, Viper frame geometry and inspection in Phaser.
 
@@ -54,7 +54,7 @@ From this checkout run `mise exec -- pnpm observe` to build for `/sg` and test t
 
 Use `mise exec -- pnpm dev` for interactive work at `http://127.0.0.1:5173` and Ctrl-C to stop it. This project’s preview defaults to 4173. Both ports are strict. Pass `--port <free-port>` for another checkout. Vite forwards browser warnings, console errors, uncaught exceptions and unhandled rejections to the dev terminal.
 
-Each build, dev server and preview keeps its own run log under `.dev-logs/`. Follow `vite-dev.log` while editing or read `vite-build.log` for compiler output and elapsed time. The smoke command prints a timestamped JSONL path with the project name, navigation responses, browser diagnostics, timings and final result. These files are local. CI keeps its Pages diagnostics for seven days.
+Each build, dev server and preview keeps its own run log under `.dev-logs/`. Follow `vite-dev.log` while editing or read `vite-build.log` for compiler output and elapsed time. The smoke command prints a timestamped JSONL path with the project name, navigation responses, browser diagnostics, timings, pilot replay tick and hash, and final result. These files are local. CI keeps its Pages diagnostics for seven days.
 
 ## Architecture
 
@@ -68,7 +68,9 @@ const handle = mountGame(element, options);
 
 No Phaser types leak outside `packages/game`. All content validates against `@sg/contracts` schemas at startup.
 
-The [First Contact pilot plan](docs/DELIVERY_PLAN.md#first-contact-pilot) tracks the proposed shared simulation, fixed campaign formations, replay checks and same-phone playtest.
+The three-wave First Contact pilot uses the same 60 Hz simulation in Node and Phaser. Open `/play?engine=sim` and tap the canvas to start. **Trial controls** switches between landscape and portrait, adjusts gain and lets you download a finished run. Each run uses the campaign formation seed. See the [same-phone comparison](docs/RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial).
+
+From the repository root, verify a recording with `mise exec -- pnpm -s sim replay packages/sim/golden/first-contact.jsonl`. The same command accepts a recording downloaded from the trial. To check all three reference runs in both browsers, use `mise exec -- pnpm --filter @sg/web exec playwright test sim-replay --project=chromium --project=webkit`. The [delivery plan](docs/DELIVERY_PLAN.md#first-contact-pilot) describes the evidence for extending the pilot.
 
 ## Development
 

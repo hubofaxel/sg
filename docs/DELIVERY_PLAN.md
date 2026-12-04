@@ -16,7 +16,21 @@ Single source of planning truth for the ship-game repo.
 | Extend | Port both stages, extend the pilot CLI and view, and verify campaign replay before cutover. | One start, defeat and score award per boss. Campaign fixtures agree across supported engines. The owner plays the sim-backed stage on a phone before the default changes. |
 | Tune | Use paired runs for difficulty, then design one draft at a safe break. | Keep the shipping layout in the control group. An optional wave-three study compares candidate layout seeds offline and reports the consequences of a proposed content change. |
 
-**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The first available gameplay task is `boss-encounter-regression`. Touch controls, tuning schemas and pure-core scaffolding can proceed independently. Give shared scene and input files a single writer when those tasks overlap.
+#### Pilot verification
+
+The opt-in route and CLI use the same First Contact rules at sim version 1. The three recordings below use the landscape field, one life per escape, uncapped follow, layout seed 1 and run seed 42. Node, Chromium and WebKit matched every tick and ordered event. The [golden recordings](../packages/sim/golden/) can be replayed from a fresh checkout.
+
+| Recording | Last tick | Events | Final state hash | What happened |
+|---|---:|---:|---|---|
+| `first-contact.jsonl` | 436 | 42 | `604adbdcfed209d3` | Three escapes ended the idle run. |
+| `intercept.jsonl` | 275 | 30 | `01c6c718f458df52` | Four kills cleared the opening wave with all three lives. |
+| `sweep.jsonl` | 826 | 90 | `b719983c8a78552a` | A fast crossing hit a moving bullet during wave three. |
+
+Changing the idle input to move right makes the CLI exit 1 at tick 1. The first firing event moves from x=400 to x=405. The production-path smoke writes the verified interception tick and hash to its runtime JSONL alongside the normal campaign boot result.
+
+A second scripted pilot followed the oldest live enemy from the normal starting position and cleared all three waves with three lives and 185 points in both fields. The last clear occurred at tick 940 in landscape and 943 in portrait. Both breach rules gave those results. The boss regressions run against the default Phaser scene. It still uses its original randomness for scatter and drops until the campaign migration.
+
+**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The feature branch supplies the boss regression fixtures, tuning schemas, input controls, three-wave simulation and replay comparison. The next owner task is `owner-decisions-feel`. Save each player’s settings, counts and observations before proposing a shipping profile or starting the wider campaign port.
 
 | Responsibility | Owner and handoff |
 |---|---|

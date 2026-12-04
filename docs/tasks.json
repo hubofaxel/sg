@@ -149,7 +149,7 @@
 			"id": "sim-core",
 			"title": "Epic: deterministic simulation core (ADR-0001)",
 			"priority": 5,
-			"status": "pending",
+			"status": "in-progress",
 			"assignee": null,
 			"depends": ["sim-m5-cutover"],
 			"acceptance": [
@@ -200,7 +200,7 @@
 			"id": "sim-tuning-schema",
 			"title": "Tuning schema and tuning.json with baseline constants",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": "schema-validator",
 			"depends": [],
 			"acceptance": [
@@ -220,7 +220,7 @@
 			"id": "sim-m0-scaffold",
 			"title": "M0: scaffold @sg/sim with boundary rules, ticks, keyed randomness and deterministic trig",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": null,
 			"depends": [],
 			"acceptance": [
@@ -240,7 +240,7 @@
 			"id": "sim-m1-core-loop",
 			"title": "M1: simulate First Contact movement, fire, collisions and wave transitions",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": null,
 			"depends": ["sim-m0-scaffold", "sim-tuning-schema"],
 			"acceptance": [
@@ -344,7 +344,7 @@
 			"id": "touch-gain-anywhere",
 			"title": "Touch: gain setting and touch-down anywhere for relative touch",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": "phaser-integrator",
 			"depends": [],
 			"acceptance": [
@@ -432,7 +432,7 @@
 			"id": "escape-telegraph",
 			"title": "First Contact: show and explain the active breach rule",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": "phaser-integrator",
 			"depends": ["sim-first-contact-replay"],
 			"acceptance": [
@@ -469,7 +469,7 @@
 			"id": "boss-encounter-regression",
 			"title": "Fix and verify the linked boss phase, minion and score defects in the current game",
 			"priority": 1,
-			"status": "pending",
+			"status": "done",
 			"assignee": "phaser-integrator",
 			"depends": [],
 			"acceptance": [
@@ -486,7 +486,7 @@
 			"id": "sim-first-contact-replay",
 			"title": "Prove the opening wave in Node and the flagged Phaser scene",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": null,
 			"depends": ["sim-m1-core-loop"],
 			"acceptance": [
@@ -505,7 +505,7 @@
 			"id": "first-contact-phone-variants",
 			"title": "Build comparable portrait and landscape First Contact trials",
 			"priority": 2,
-			"status": "pending",
+			"status": "done",
 			"assignee": "phaser-integrator",
 			"depends": ["touch-gain-anywhere", "escape-telegraph"],
 			"acceptance": [
