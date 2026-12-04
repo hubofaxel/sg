@@ -5,7 +5,8 @@ import type { InputAdapter, InputIntent } from './InputIntent';
 /** Track one drag on the play surface. DOM overlay controls receive their own pointer events. */
 export class RelativeTouchInput implements InputAdapter {
 	private scene: Phaser.Scene | null = null;
-	private player: Phaser.GameObjects.Sprite | null = null;
+	private player: { x: number; y: number } | null = null;
+	private grips = 0;
 	private activePointerId: number | null = null;
 	private lastX = 0;
 	private lastY = 0;
@@ -19,12 +20,21 @@ export class RelativeTouchInput implements InputAdapter {
 		pausePressed: false,
 	};
 
-	setPlayer(player: Phaser.GameObjects.Sprite): void {
+	setPlayer(player: { x: number; y: number }): void {
 		this.player = player;
+	}
+
+	get gripCount(): number {
+		return this.grips;
+	}
+
+	getTarget(): { x: number; y: number } | null {
+		return this.activePointerId === null ? null : { x: this.targetX, y: this.targetY };
 	}
 
 	create(scene: Phaser.Scene): void {
 		this.scene = scene;
+		this.grips = 0;
 		const canvas = scene.game.canvas;
 		canvas.addEventListener('pointerdown', this.pointerDown);
 		canvas.addEventListener('pointermove', this.pointerMove);
@@ -40,6 +50,7 @@ export class RelativeTouchInput implements InputAdapter {
 		if (!position) return;
 
 		this.activePointerId = event.pointerId;
+		this.grips++;
 		this.lastX = position.x;
 		this.lastY = position.y;
 		this.targetX = this.player.x;

@@ -1,9 +1,36 @@
+import type { FieldProfile, Tuning } from '@sg/contracts';
+
 // ---------------------------------------------------------------------------
 // @sg/game — public types (no Phaser imports here)
 // ---------------------------------------------------------------------------
 
+export interface PilotOptions {
+	profile: FieldProfile;
+	breach: Tuning['escape']['penalty'];
+	follow: Tuning['player']['follow'];
+	runSeed: number;
+	replay?: 'idle' | 'intercept' | 'sweep';
+}
+
+export interface TrialMetrics {
+	crossings: number;
+	regrips: number;
+	escapes: number;
+	breachMarks: number;
+	lives: number;
+	wave: number;
+}
+
+export interface ReplayResult {
+	status: 'passed' | 'failed';
+	tick: number;
+	stateHash: string;
+	message?: string;
+}
+
 /** Options passed from the Svelte shell into mountGame */
 export interface GameMountOptions {
+	pilot?: PilotOptions;
 	width?: number;
 	height?: number;
 	pixelArt?: boolean;
@@ -32,6 +59,9 @@ export interface GameMountOptions {
 
 /** Events the game can emit to the Svelte shell */
 export interface GameEventMap {
+	'trial-metrics': [metrics: TrialMetrics];
+	'trial-recording': [jsonl: string];
+	'replay-result': [result: ReplayResult];
 	score: [score: number];
 	death: [];
 	'stage-clear': [stageIndex: number, score: number, currency: number];

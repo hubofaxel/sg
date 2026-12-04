@@ -3,4 +3,12 @@
 // ---------------------------------------------------------------------------
 
 export { mountGame } from './mountGame';
-export type { GameEventMap, GameHandle, GameMountOptions, RuntimeSettings } from './types';
+export type {
+	GameEventMap,
+	GameHandle,
+	GameMountOptions,
+	PilotOptions,
+	ReplayResult,
+	RuntimeSettings,
+	TrialMetrics,
+} from './types';

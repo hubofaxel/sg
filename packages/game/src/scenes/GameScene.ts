@@ -86,11 +86,7 @@ export class GameScene extends Phaser.Scene {
 		// Physics world bounds — match expanded canvas
 		this.physics.world.setBounds(0, 0, width, height);
 
-		// Audio — read initial volume from registry (set by mountGame from options)
-		const volumes = this.registry.get('audioVolumes') as
-			| import('../systems/AudioManager').AudioVolumes
-			| undefined;
-		this.audioManager = new AudioManager(this, volumes);
+		this.audioManager = new AudioManager(this);
 
 		// Background — use first level's background key from campaign
 		this.setBackground(width, height);

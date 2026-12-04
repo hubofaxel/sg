@@ -2,10 +2,12 @@
 // mountGame — the ONE public entry point for the Phaser runtime
 // ---------------------------------------------------------------------------
 
+import { resolveTuning } from '@sg/content';
 import { TOUCH_GAIN, TouchGainSchema } from '@sg/contracts';
 import * as Phaser from 'phaser';
 import { GameEventBus } from './events';
 import { BootScene, GameScene, MenuScene, PreloadScene } from './scenes/index';
+import { SimGameScene } from './scenes/SimGameScene';
 import { getSafeAreaInsets } from './systems/SafeAreaInsets';
 import { computeWorldSize, createSafeZone } from './systems/SafeZone';
 import type { GameHandle, GameMountOptions } from './types';
@@ -21,12 +23,12 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	const containerHeight = container.clientHeight || DEFAULT_HEIGHT;
 	const minWidth = options.aspectRatio?.minWidth;
 	const maxWidth = options.aspectRatio?.maxWidth;
-	const { width: worldWidth, height: worldHeight } = computeWorldSize(
-		containerWidth,
-		containerHeight,
-		minWidth,
-		maxWidth,
-	);
+	const pilot = options.pilot;
+	const fixedField = pilot
+		? resolveTuning(pilot.profile, pilot.breach, pilot.follow).field
+		: undefined;
+	const { width: worldWidth, height: worldHeight } =
+		fixedField ?? computeWorldSize(containerWidth, containerHeight, minWidth, maxWidth);
 
 	const game = new Phaser.Game({
 		type: Phaser.AUTO,
@@ -46,7 +48,7 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 				gravity: { x: 0, y: 0 },
 			},
 		},
-		scene: [BootScene, PreloadScene, MenuScene, GameScene],
+		scene: [BootScene, PreloadScene, MenuScene, pilot ? SimGameScene : GameScene],
 		banner: false,
 	});
 
@@ -60,6 +62,7 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	// Stash base path and event bus in the registry so scenes can access them
 	game.registry.set('basePath', options.basePath ?? '');
 	game.registry.set('eventBus', eventBus);
+	if (pilot) game.registry.set('pilot', pilot);
 
 	game.registry.set(
 		'touchGain',
@@ -73,11 +76,6 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		game.registry.set('sfxVolume', s.sfxVolume ?? 1.0);
 		game.registry.set('musicVolume', s.musicVolume ?? 0.7);
 		game.registry.set('showFps', s.showFps ?? false);
-		game.registry.set('audioVolumes', {
-			master: s.masterVolume ?? 0.8,
-			sfx: s.sfxVolume ?? 1.0,
-			music: s.musicVolume ?? 0.7,
-		});
 		game.registry.set('touchControlsEnabled', s.touchControlsEnabled ?? true);
 		game.registry.set('controlScheme', s.controlScheme ?? 'wasd');
 		game.registry.set('touchStyle', s.touchStyle ?? 'relative');
@@ -86,6 +84,7 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	// Resize handler — recompute world size when container changes
 	let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 	const onResize = () => {
+		if (fixedField) return;
 		// Debounce at 100ms to avoid thrashing setGameSize
 		if (resizeTimer) clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(() => {

@@ -57,8 +57,7 @@ describe('RelativeTouchInput', () => {
 		player = mockPlayer(400, 500);
 		// biome-ignore lint/suspicious/noExplicitAny: Phaser scene mock
 		adapter.create(mock as any);
-		// biome-ignore lint/suspicious/noExplicitAny: Phaser sprite mock
-		adapter.setPlayer(player as any);
+		adapter.setPlayer(player);
 	});
 
 	it('isPositionDelta is always true', () => {
@@ -111,6 +110,22 @@ describe('RelativeTouchInput', () => {
 		mock.emitCanvas('pointermove', pointerEvent(1, 90, 10));
 		mock.emitCanvas('lostpointercapture', pointerEvent(1, 90, 10));
 		expect(adapter.update().moveVector).toEqual({ x: 0, y: 0 });
+	});
+
+	it('exposes a target and counts each accepted grip exactly once', () => {
+		expect(adapter.getTarget()).toBeNull();
+		expect(adapter.gripCount).toBe(0);
+		mock.emitCanvas('pointerdown', pointerEvent(1, 100, 200));
+		mock.emitCanvas('pointerdown', pointerEvent(2, 200, 300));
+		mock.emitCanvas('pointermove', pointerEvent(1, 130, 180));
+		expect(adapter.getTarget()).toEqual({ x: 430, y: 480 });
+		expect(adapter.gripCount).toBe(1);
+		adapter.clear();
+		expect(adapter.getTarget()).toBeNull();
+		player.x = 600;
+		mock.emitCanvas('pointerdown', pointerEvent(2, 70, 20));
+		expect(adapter.getTarget()).toEqual({ x: 600, y: 500 });
+		expect(adapter.gripCount).toBe(2);
 	});
 
 	it('1:1 tracking: finger moves 50px right, ship delta is 50px right', () => {
@@ -208,8 +223,7 @@ describe('RelativeTouchInput', () => {
 		const p = mockPlayer(400, 300);
 		// biome-ignore lint/suspicious/noExplicitAny: mock
 		a.create(scaled as any);
-		// biome-ignore lint/suspicious/noExplicitAny: mock
-		a.setPlayer(p as any);
+		a.setPlayer(p);
 
 		// Touch at CSS (100, 150) = world (200, 300)
 		scaled.emitCanvas('pointerdown', pointerEvent(1, 100, 150));
