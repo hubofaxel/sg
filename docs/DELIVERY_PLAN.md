@@ -2,18 +2,30 @@
 
 Single source of planning truth for the ship-game repo.
 
-## Current State (March 2026)
-
-- Phase 9 complete (gameplay loop, boss encounters, drops/currency, stage progression)
-- Mobile Phase B + V2 complete (edge-to-edge canvas, safe area insets, dynamic world sizing, relative touch input, HUD scaling, orientation overlay)
-- Documentation consolidated — single planning doc, all CLAUDE.md files verified, no stale references
-- 382 unit tests, 22 e2e tests — all green
-- 31 asset keys cataloged, all on disk (0 validation errors)
-- 2-stage campaign (6 levels, 19 waves, 2 bosses)
-- `pnpm validate` green on trunk
-- App is purely client-side (no SSR, no API routes, no server load functions)
-
 ## Near-Term Priorities
+
+### First Contact pilot
+
+**Decision, December 4, 2026.** Axel and Verlyn want players to learn formations across attempts. The regular campaign will resolve scatter and boss minion positions from a single versioned campaign seed. The run seed controls drops and future card offers. The baseline at `40f4df3` still uses unseeded scatter in 17 of its 43 spawn groups. The [proposed simulation contract](adr/0001-deterministic-sim-core.md) distinguishes this decision from the open field, movement and breach settings.
+
+| Order | Deliverable | Evidence needed to advance |
+|---|---|---|
+| Start | Fix the current engine’s boss phase, minion and duplicate-score regressions. In parallel prepare the pilot schema, pure simulation and touch controls. | A real encounter enters both later phases, spawns its own minion, and ends once with one kill award. The opening row and idle escape sequence have characterization fixtures. |
+| Prove the opening | Run First Contact through the same `step` in Node and a flagged Phaser scene. | The same replay produces the same ordered events and hashes in Node, Chromium and WebKit. A mismatched run identifies the first different tick. The normal play route still passes its Pages smoke check. |
+| Play on a phone | Make both orientations playable through all three First Contact waves. Compare gain and follow, then compare the legacy escape penalty with a recoverable breach rule. | Both players try both layouts on the same device. Record their observations and the owner’s choices in the [phone trial](RESPONSIVE_GAMEPLAY.md#first-contact-phone-trial). The owner can then accept or revise the wider architecture. |
+| Extend | Port both stages, extend the pilot CLI and view, and verify campaign replay before cutover. | One start, defeat and score award per boss. Campaign fixtures agree across supported engines. The owner plays the sim-backed stage on a phone before the default changes. |
+| Tune | Use paired runs for difficulty, then design one draft at a safe break. | Keep the shipping layout in the control group. An optional wave-three study compares candidate layout seeds offline and reports the consequences of a proposed content change. |
+
+**Agent handoffs.** Use the [task list](tasks.json) for prerequisites and the existing branch handoff for work in progress. The first available gameplay task is `boss-encounter-regression`. Touch controls, tuning schemas and pure-core scaffolding can proceed independently. Give shared scene and input files a single writer when those tasks overlap.
+
+| Responsibility | Owner and handoff |
+|---|---|
+| Content and seeds | `schema-validator` owns schema coverage. Record the resolved layout seed, field profile and content hash. Balance changes include a paired result and the affected waves. |
+| Simulation and CLI | Assign a contributor to unassigned implementation tasks. Keep one owner for tick ordering, entity lifetime and hashing. The proposed `sim-engineer` and `balance-analyst` profiles are a later tooling task. Existing contributors can run the pilot. |
+| Playable view and UI | `phaser-integrator` owns the scene and input adapter. Coordinate Svelte controls with `svelte-shell`. Hand over the replay, route, settings and the first differing tick when an engine disagrees. |
+| Verification and taste | `test-runner` checks replay outputs, browser diagnostics and production-path smoke. Axel and Verlyn supply the phone observations. The owner decides the shipping controls, breach values and full ADR acceptance. |
+
+For a replay or sweep, identify the task, commit, sim version, content hash, field and breach profiles, layout/run seeds, and bot seed when used. Put large local receipts under `.dev-logs/`. Keep reviewed golden inputs, concise decisions and test commands in the repo so a fresh checkout can repeat the check. A mismatch handoff includes the expected and actual event or state at the first divergent tick. Performance numbers and owner decisions become evidence when measured or recorded.
 
 ### 1. Agent Teams integration (Phase 5 — experimental)
 
@@ -38,6 +50,17 @@ Current unit tests cover HudScale (9 devices), SafeZone (8 aspect ratios), and S
 - Keep `pnpm validate` green on trunk
 - Keep CLAUDE.md files and agentic config accurate after changes
 - Update this plan after each shipped priority
+
+## March 2026 delivery snapshot
+
+- Phase 9 complete (gameplay loop, boss encounters, drops/currency, stage progression)
+- Mobile Phase B + V2 complete (edge-to-edge canvas, safe area insets, dynamic world sizing, relative touch input, HUD scaling, orientation overlay)
+- Documentation consolidated — single planning doc, all CLAUDE.md files verified, no stale references
+- 382 unit tests, 22 e2e tests — all green
+- 31 asset keys cataloged, all on disk (0 validation errors)
+- 2-stage campaign (6 levels, 19 waves, 2 bosses)
+- `pnpm validate` green on trunk
+- App is purely client-side (no SSR, no API routes, no server load functions)
 
 ## Completed
 

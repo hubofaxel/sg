@@ -144,6 +144,394 @@
 			"size": "L",
 			"parent": null,
 			"plan": "DELIVERY_PLAN.md backlog"
+		},
+		{
+			"id": "sim-core",
+			"title": "Epic: deterministic simulation core (ADR-0001)",
+			"priority": 5,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m5-cutover"],
+			"acceptance": [
+				"The pilot, owner decision, full campaign, replay and cutover tasks are done. Attach the campaign replay and phone receipts.",
+				"`pnpm validate` exits 0 with /play running on @sg/sim",
+				"`grep -rn \"from 'phaser'\" packages/sim packages/bots tools/sim --include='*.ts'` prints nothing",
+				"`pnpm -s sim run --stage 0 --bot oracle --seeds 20 --json | jq -es 'length == 20'` prints true"
+			],
+			"size": "L",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md"
+		},
+		{
+			"id": "sim-adr-accept",
+			"title": "Owner review: accept ADR-0001",
+			"priority": 2,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-first-contact-replay", "owner-decisions-feel"],
+			"acceptance": [
+				"`grep -c '^\\*\\*Status:\\*\\* Accepted' docs/adr/0001-deterministic-sim-core.md` prints 1",
+				"The owner reviews the linked same-phone observations and opening-wave parity results. Record any conditions and the decision date in the ADR. Keep Proposed until explicit acceptance.",
+				"Any D-section the owner changes is edited in the ADR before the status changes, and the tasks that depend on it are updated in the same commit"
+			],
+			"size": "S",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md"
+		},
+		{
+			"id": "sim-agents",
+			"title": "Add sim-engineer and balance-analyst agents and the sim-core skill",
+			"priority": 5,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-adr-accept"],
+			"acceptance": [
+				"`ls .claude/agents/sim-engineer.md .claude/agents/balance-analyst.md .claude/skills/sim-core/SKILL.md` lists three files",
+				"sim-engineer owns packages/sim, packages/bots and tools/sim; its skills are sim-core and monorepo-conventions; `grep -c 'phaser4' .claude/agents/sim-engineer.md` prints 0",
+				"balance-analyst may edit packages/content/src/tuning/, docs/balance/ and .dev-logs/sim/ only; its definition says it proposes tuning changes with a sim report and never edits TypeScript under packages/",
+				"The sim-core skill summarizes ADR-0001 D2 to D9, D15 and D17 in under 500 words and links the ADR",
+				"After commit, `pnpm agents:sync && git diff --exit-code AGENTS.md` exits 0 and AGENTS.md lists both agents"
+			],
+			"size": "S",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D1"
+		},
+		{
+			"id": "sim-tuning-schema",
+			"title": "Tuning schema and tuning.json with baseline constants",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "schema-validator",
+			"depends": [],
+			"acceptance": [
+				"`pnpm --filter @sg/contracts test` passes, including packages/contracts/src/tuning/tuning.schema.test.ts",
+				"`pnpm test -- packages/content` passes: tuning.json parses with TuningSchema and @sg/content exports `tuning`",
+				"Content tests pin the landscape comparison at 800×600, the legacy one-life escape rule and uncapped follow. Validate separate field and breach profiles, including positive dimensions and valid starting coordinates. Extend the D14 table coverage as each system is ported.",
+				"CampaignSchema accepts a uint32 layoutSeed and campaign.json supplies it. Normal startup resolves it from campaign content. The run seed is independent.",
+				"A content test fails when an authored duration is not a whole number of ticks at 60 Hz, except an explicit allowlist holding the five weapon cooldowns named in ADR-0001 D2",
+				"Validate projectile dimensions and finite speeds. Relative-motion collision fixtures in sim-m1-core-loop exercise fast and diagonal crossings.",
+				"`pnpm validate` exits 0"
+			],
+			"size": "M",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D2, D9, D14"
+		},
+		{
+			"id": "sim-m0-scaffold",
+			"title": "M0: scaffold @sg/sim with boundary rules, ticks, keyed randomness and deterministic trig",
+			"priority": 2,
+			"status": "pending",
+			"assignee": null,
+			"depends": [],
+			"acceptance": [
+				"`pnpm --filter @sg/sim check` exits 0 with packages/sim/tsconfig.json setting lib to [\"ES2024\"] and types to []",
+				"Negative check: adding `export const w = window.innerWidth;` to a scratch file in packages/sim/src makes `pnpm --filter @sg/sim check` exit non-zero; remove the scratch file afterwards",
+				"`bash tools/scripts/check-boundaries.sh` exits 0 on the tree and exits 1 when a non-test file under packages/sim/src contains any of: an import from 'phaser', `Math.random(`, `Date.now(`, `performance.now(`, `Math.sin(`, `Math.atan2(` or the exponent operator; the rules cover the full ADR-0001 D15 list and a JSDoc `/**` opener does not trip them",
+				"`pnpm test -- packages/sim/src/time` passes: toTicks(0)=0, toTicks(0.25)=15, toTicks(0.22)=13, toTicks(0.18)=11, toTicks(0.005)=1",
+				"`pnpm test -- packages/sim/src/rand` passes: frozen golden vectors; 10,000 rand01 samples per domain lie in [0,1) with mean within 0.02 of 0.5; changing any single key changes the output",
+				"`pnpm test -- packages/sim/src/dmath` passes: dsin and dcos are within 1e-6 of Math.sin and Math.cos at 10,001 evenly spaced points in [-20π, 20π]",
+				"`pnpm validate` exits 0"
+			],
+			"size": "M",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D1, D2, D5, D15"
+		},
+		{
+			"id": "sim-m1-core-loop",
+			"title": "M1: simulate First Contact movement, fire, collisions and wave transitions",
+			"priority": 2,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m0-scaffold", "sim-tuning-schema"],
+			"acceptance": [
+				"`pnpm test -- packages/sim` passes",
+				"Legacy idle fixture emits three escape hits in order and ends on the third. Derive the exact expected simulation tick from spawn timing, speed and crossing rule in D8, then pin it. The measured Chromium wall times are comparison evidence.",
+				"Formation characterization: the four wave-0 drones spawn at x = 184, 328, 472, 616 on ticks 120, 150, 180, 210",
+				"Intercept characterization: a scripted input that parks the ship under each wave-0 drone in turn kills all four, loses no life, and emits wave-cleared at a tick frozen in the test",
+				"Determinism: two runs with identical seeds and inputs give identical hashState at every tick for 3,600 ticks",
+				"Sweep fixtures cover a fast touch crossing a moving bullet, a diagonal relative-motion hit, an edge-only miss, and the earliest target on a shot path. A kill on the breach tick produces no escape.",
+				"Invulnerability: two bullet hits 10 ticks apart cost one life; invulnerability ends 96 ticks after the first hit; an escape during invulnerability costs a life at baseline tuning and does not when escape.respectsInvulnerability is true",
+				"Properties over 200 seeded runs of 1,800 random-input ticks: lives never negative, every position finite, ship inside the field, ids strictly increasing within each entity array",
+				"First Contact wave 3: the same campaign layout seed yields the same six scatter positions across 20 different run seeds under the same field profile. Wave 1 remains the four-position authored row.",
+				"In the recoverable trial the third escape spends one life and resets marks. A clean wave removes one outstanding mark; a wave with an escape cannot recover a mark. Emit any change once, including when the last enemy escapes.",
+				"`bash tools/scripts/check-boundaries.sh` exits 0"
+			],
+			"size": "L",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D3, D6 to D9, D18"
+		},
+		{
+			"id": "sim-m2-full-campaign",
+			"title": "M2: drops, boss and stage progression; full campaign runs headless",
+			"priority": 5,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-adr-accept", "boss-encounter-regression"],
+			"acceptance": [
+				"`pnpm test -- packages/sim` passes",
+				"Advance the boss through its natural phase thresholds, let it spawn minions, destroy three, and finish the fight. Count exactly one boss-started and one boss-defeated event for the stage.",
+				"After boss-defeated the boss adds no score and emits no enemy-fired event; its score is counted once",
+				"Iron Sentinel emits boss-phase 1 when its health first reaches 180 or less and boss-phase 2 at 75 or less",
+				"For the same drop entry and pity state, a fixed run seed reproduces the roll. With an authored probabilistic drop chance strictly between zero and one, across a fixed sample of run seeds, the fixture produces both outcomes while scatter coordinates and matched minion spawn coordinates stay equal. Verify the tenth eligible dry kill triggers pity.",
+				"Structure: with lives overridden to 999 and a helper input that tracks the lowest enemy, stage 0 emits 10 wave-cleared and 3 level-cleared events before boss-started, stage 1 emits 9 and 3, and the run ends with outcome 'campaign-complete'",
+				"Per-stage reset: score, lives and currency reset on advance at baseline tuning and carry over when run.resetPerStage is false",
+				"All ported constants in the D14 baseline table have matching content tests. Campaign continuation preserves the selected field and seeds.",
+				"Determinism: the full-campaign helper run produces the same end hash twice"
+			],
+			"size": "L",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D5, D8, D11, D18"
+		},
+		{
+			"id": "sim-m3-replay-cli",
+			"title": "M3: extend the pilot replay CLI to the campaign, bots and benchmarks",
+			"priority": 5,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m2-full-campaign"],
+			"acceptance": [
+				"`pnpm -s sim run --stage 0 --bot idle --seeds 5 --json | jq -es 'length == 5 and all(.[]; .outcome == \"game-over\")'` prints true (stdout is JSON lines only)",
+				"Each run object has bot, layoutSeed, runSeed, outcome, endTick, livesLostByCause, wavesCleared, score and stateHash",
+				"`pnpm -s sim record --stage 0 --bot oracle --run-seed 1 --out /tmp/r.jsonl && pnpm -s sim replay /tmp/r.jsonl` exits 0; after one input line is changed by hand, replay exits 1 and prints the first checkpoint tick that differs",
+				"`pnpm test -- packages/sim/golden` replays every packages/sim/golden/*.jsonl and matches every checkpoint and the end hash",
+				"Oracle bot (perfect information, no reaction delay): `pnpm -s sim run --stage 0 --bot oracle --seeds 20 --json | jq -s 'map(.wavesCleared) | min'` prints 3 or more; its stage-0 clear rate is printed, with no threshold yet",
+				"`pnpm -s sim bench` prints ticks per second for a full oracle run, and the number is written into ADR-0001 D16",
+				"`pnpm validate` exits 0"
+			],
+			"size": "L",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D3, D13, D16, D17"
+		},
+		{
+			"id": "sim-m4-phaser-view",
+			"title": "M4: extend the First Contact Phaser view to the full campaign",
+			"priority": 5,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": ["sim-m3-replay-cli"],
+			"acceptance": [
+				"Extend the pilot /play?engine=sim route to both stages. The ordinary /play route continues to launch the legacy game until cutover.",
+				"`pnpm --filter @sg/web exec playwright test sim-replay --project=chromium --project=webkit` passes for a full campaign replay. Both browsers reproduce the Node reference events and checkpoint hashes.",
+				"Driver tests cover ≤5 steps per frame, the 100 ms frame cap, fractional remainder after a backlog, and matching samples and outcomes with the impact pose held or disabled.",
+				"`grep -rnE \"physics\\.add|getData\\(|setData\\(\" packages/game/src/scenes/SimGameScene.ts packages/game/src/view` prints nothing",
+				"View unit test with a mocked scene: enemy-killed plays sfx-enemy-death and a death burst, player-hit shakes the camera and updates HUD lives, stage-cleared shows the stage-clear panel",
+				"GameHandle events score, death and stage-clear fire with the same payloads as before (shell code unchanged)",
+				"`pnpm observe` exits 0 with no error entries in the runtime JSONL; `pnpm validate` exits 0"
+			],
+			"size": "L",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D10 to D12"
+		},
+		{
+			"id": "sim-m5-cutover",
+			"title": "M5: make the sim the default, delete the legacy rules, update docs",
+			"priority": 5,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": ["sim-m4-phaser-view"],
+			"acceptance": [
+				"Owner sign-off is recorded in the notes of .dev-logs/handoffs/<branch>.json: stage 0 played on a phone with engine=sim",
+				"/play runs the sim-backed scene with no flag; `ls packages/game/src/systems/{WaveManager,BossManager,EnemyMovement,EnemyAttack,DropManager}.ts 2>/dev/null` prints nothing",
+				"`grep -rnE \"Math\\.random|Phaser\\.Math\\.Between\" packages/game/src --include='*.ts' | grep -v '\\.test\\.' | grep -v 'view-only'` prints nothing",
+				"Docs match the code: packages/game/CLAUDE.md systems table, root CLAUDE.md Boundaries, docs/RESPONSIVE_GAMEPLAY.md (selected field and breach profile) and .claude/agents/phaser-integrator.md; `pnpm agents:sync && git diff --exit-code AGENTS.md` exits 0",
+				"`pnpm validate` exits 0 and `pnpm --filter @sg/web exec playwright test sim-replay` passes"
+			],
+			"size": "M",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D4, D18"
+		},
+		{
+			"id": "touch-gain-anywhere",
+			"title": "Touch: gain setting and touch-down anywhere for relative touch",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": [],
+			"acceptance": [
+				"`pnpm test -- packages/game/src/systems/RelativeTouchInput` passes with new cases: a touch-down at x > width / 2 starts tracking; with gain 1.5 a 100-unit finger delta moves the target 150 units; gain 1.0 reproduces the current targets",
+				"The settings store has touchGain (default 1.0, range 0.75 to 2.5, step 0.05), passed through mountGame options and updateSettings; the settings page shows it as a slider",
+				"`pnpm --filter @sg/web exec playwright test mobile-overlay` passes with a new case: the touchGain slider has a 44px touch target and its value persists across reload",
+				"With the debug overlay visible, the current gain is shown and can be changed during play without leaving the scene",
+				"A touch on pause, mute or a draft/control overlay does not start a drag. Pointer cancellation, releasing, and resuming clear the held target. A fresh touch anchors at the current ship position.",
+				"`pnpm validate` exits 0"
+			],
+			"size": "M",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D6"
+		},
+		{
+			"id": "owner-decisions-feel",
+			"title": "Same-phone playtest and owner choice of field, movement and breach rules",
+			"priority": 2,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["first-contact-phone-variants"],
+			"acceptance": [
+				"Record a dated trial under First Contact phone trial in docs/RESPONSIVE_GAMEPLAY.md with phone, browser, commit, field profiles, seeds, follow model, gains and breach rules used.",
+				"Axel and Verlyn each play both orientations on the same phone in opposite order with matched encounter timing and formation. Record re-grips, crossings, escapes and each preference. Exercise a fast crossing and a small correction.",
+				"In the preferred layout, compare a recoverable meter with the legacy life-loss rule and ask each player what triggers and recovers a breach. Record the shipping recommendation or the specific trial to repeat. A decision needs both observations and the owner’s call."
+			],
+			"size": "S",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D4, D6"
+		},
+		{
+			"id": "sim-wave-lint",
+			"title": "Wave lint: minimum ship speed and forced crossing per wave",
+			"priority": 6,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m3-replay-cli"],
+			"acceptance": [
+				"`pnpm -s sim lint-waves --json | jq -es 'length == 19'` prints true: one object per campaign wave with stage, level, wave, enemyCount, minShipSpeed and forcedCrossing",
+				"minShipSpeed is the smallest capped ship speed at which every enemy in the wave can be intercepted before it exits, ignoring enemy fire; a wave whose only enemy spawns directly above the ship start reports 0",
+				"Stage 0, level 0, wave 0 reports minShipSpeed of 300 or less (clearable at keyboard speed)",
+				"Cross-check against the sim with enemy fire disabled: for every campaign wave a capped-follow interceptor at 1.25 x minShipSpeed has zero escapes; the escape count at 0.75 x is reported, not gated"
+			],
+			"size": "M",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md"
+		},
+		{
+			"id": "sim-personas",
+			"title": "Persona bots and thumb model",
+			"priority": 6,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m3-replay-cli"],
+			"acceptance": [
+				"`pnpm -s sim run --stage 0 --bot <persona> --input <keyboard|touch> --device phone-6.1 --seeds 100 --json` exits 0 for the personas interceptor, dodger, collector and rammer",
+				"Personas share one search agent and differ only in utility weights read from JSON",
+				"Over 200 paired seeds on stage 0, interceptor loses fewer lives to escapes than dodger, and dodger loses fewer lives to bullets than interceptor; the report prints both differences with 95% intervals",
+				"The thumb model reads reaction delay, aim noise, maximum finger speed, re-grip distance and gain from a JSON device profile; raising gain from 1.0 to 1.5 lowers mean finger travel per wave in the report",
+				"Bot noise comes from --bot-seed only: equal bot seed and sim seeds reproduce equal endTick and stateHash"
+			],
+			"size": "L",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D5, D6"
+		},
+		{
+			"id": "sim-budgets",
+			"title": "Difficulty budgets in validate, sweep reports, and the two change classes",
+			"priority": 6,
+			"status": "pending",
+			"assignee": "test-runner",
+			"depends": ["sim-personas"],
+			"acceptance": [
+				"docs/balance/budgets.json validates against a schema in tools/sim: each band has persona, input, checkpoint, metric, min, max and n; the owner sets the numbers",
+				"`pnpm sim:budget` runs each band on seeds 1..n, prints the observed rate with a Wilson 95% interval, and exits 0 when every rate is inside its band and 1 otherwise",
+				"Measure the budget suite on the development Mac. Put the small repeatable set in CI and validate; run large paired sweeps separately. Record the measured duration alongside the 60 s target.",
+				"`pnpm -s sim sweep --config <file>` records the source commit, sim version, resolved content hash, field profile, layout seed, run/bot seed lists, policy version, metric, threshold and sample count in config.json, results.jsonl and summary.md under .dev-logs/sim/. Link a durable summary with the tuning change.",
+				"On unchanged content a refactor preserves goldens. An intentional rules change bumps SIM_VERSION with reviewed replay differences. A changed campaign seed or tuning produces a new content hash and a paired before/after report. CI distinguishes these cases."
+			],
+			"size": "M",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D17"
+		},
+		{
+			"id": "escape-telegraph",
+			"title": "First Contact: show and explain the active breach rule",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": ["sim-first-contact-replay"],
+			"acceptance": [
+				"Exercise the M1 legacy and recoverable fixtures through the view. The HUD follows sim events for each mark, loss, recovery, and fresh run. Record displayed marks and lives against the fixture.",
+				"A breach line is drawn along the bottom of the field; enemies within 90 units of it highlight the span beneath them (unit test on the pure function that maps enemy boxes to spans)",
+				"A view test observes the warning cue once on approach and the low-life cue when lives reach one. Each escape has visible feedback with audio muted.",
+				"enemy-escaped has its own feedback, distinct from a bullet hit (view unit test)",
+				"The hint and meter describe the profile in the active run. A loss-of-life hint applies to the legacy comparison. Announce marks and clean-wave recovery in the recoverable trial.",
+				"prefers-reduced-motion disables the pulsing but keeps the line",
+				"`pnpm validate` exits 0"
+			],
+			"size": "M",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D10, D18"
+		},
+		{
+			"id": "progression-adr",
+			"title": "ADR-0002: run state and three-card draft",
+			"priority": 7,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m2-full-campaign"],
+			"acceptance": [
+				"`docs/adr/0002-run-state-and-card-draft.md` is Proposed and specifies what carries across a stage transition with run.resetPerStage disabled.",
+				"Plan one three-choice draft at a safe break. Include the pick in the replay and key offers by runSeed and draft index. A changed pick may affect combat without rerolling campaign scatter.",
+				"Specify stack limits, maxed-card exclusion and deterministic fallbacks for an empty owned family, exhausted pool or fewer than three eligible cards.",
+				"Use a paired replay and a phone playtest to assess whether the first draft changes how players approach the next wave. Use the result to decide later pool size, draft cadence and economy."
+			],
+			"size": "M",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D6, D8, D18"
+		},
+		{
+			"id": "boss-encounter-regression",
+			"title": "Fix and verify the linked boss phase, minion and score defects in the current game",
+			"priority": 1,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": [],
+			"acceptance": [
+				"Add a focused Chromium case for the current scene, runnable with `pnpm --filter @sg/web exec playwright test boss-encounter`. The fixture may advance to the last wave and drive damage through the normal hit handler.",
+				"Iron Sentinel at 300, 180 and 75 HP enters phases 0, 1 and 2. A naturally scheduled drone is killed through gameplay; the encounter count stays one and only one live boss exists. Verify the corresponding threshold selection for Void Reaper.",
+				"Two otherwise lethal hits inside the death sequence award 500 points once for Iron Sentinel. From the defeat tick the body cannot deal damage or fire. Exactly one stage-clear event follows.",
+				"Keep the expectation usable for the sim-backed encounter in M2. Report which setup was staged, observed events, and the test result."
+			],
+			"size": "M",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md Context"
+		},
+		{
+			"id": "sim-first-contact-replay",
+			"title": "Prove the opening wave in Node and the flagged Phaser scene",
+			"priority": 2,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m1-core-loop"],
+			"acceptance": [
+				"Add the pilot CLI and a /play?engine=sim First Contact view which both call @sg/sim.step. Keep the default route playable. The remaining campaign can use the legacy scene.",
+				"`pnpm -s sim replay packages/sim/golden/first-contact.jsonl` exits 0. Fixtures cover idle, interception and a swept crossing. Compare ordered per-tick events and state hashes; a deliberately changed input identifies the first divergent tick and event or state field.",
+				"`pnpm --filter @sg/web exec playwright test sim-replay --project=chromium --project=webkit` reproduces the Node reference in both browsers. Configure the WebKit project and document its installation with the test; report each engine result.",
+				"Headers record sim version, content hash, resolved field profile, campaign layout seed and run seed. Reject incompatible values before playback. Fixed absolute targets and one-shot actions replay under a multi-step catch-up frame.",
+				"With identical frame deltas and timed inputs, enabling visual hit-stop preserves sampled inputs, tick counts, events and hashes. True pause clears stale wall time and touch state on resume.",
+				"Publish the replay path, first-difference output and browser receipts in the task handoff. `pnpm validate` and `pnpm observe` pass on the existing route."
+			],
+			"size": "M",
+			"parent": "sim-core",
+			"plan": "docs/adr/0001-deterministic-sim-core.md D4–D13"
+		},
+		{
+			"id": "first-contact-phone-variants",
+			"title": "Build comparable portrait and landscape First Contact trials",
+			"priority": 2,
+			"status": "pending",
+			"assignee": "phaser-integrator",
+			"depends": ["touch-gain-anywhere", "escape-telegraph"],
+			"acceptance": [
+				"Expose both playable field profiles in the pilot route on one phone, including the portrait overlay/orientation behavior and usable pause/mute controls. Keep the ordinary route available for the legacy comparison.",
+				"Exercise all three First Contact waves. Automated checks compare normalized opening x positions and time to breach across profiles; record any unavoidable timing difference. Match content, layout choice, run seed and movement settings for paired trials.",
+				"Expose gain, capped/uncapped follow and breach rule choices for the trial. Show or export settings, escape and crossing counts, and re-grips for the observer. A portrait viewport screenshot alone cannot close the owner trial."
+			],
+			"size": "M",
+			"parent": "sim-core",
+			"plan": "docs/DELIVERY_PLAN.md#first-contact-pilot"
+		},
+		{
+			"id": "sim-layout-study",
+			"title": "Study candidate campaign seeds offline using First Contact wave 3",
+			"priority": 6,
+			"status": "pending",
+			"assignee": null,
+			"depends": ["sim-m3-replay-cli"],
+			"acceptance": [
+				"Declare candidate layout seeds, a fixed field, policy, run/bot seed pairs and metrics before the sweep. Include the currently configured layout. The fixture contains six scattered drones and one column weaver.",
+				"Run `pnpm -s sim sweep --config <study-file>` on in-memory content variants and report coordinates, escapes, forced crossing and clear rate for each layout. Repeating the config reproduces gameplay results. Record each candidate seed and content hash with the paired run/bot seeds. Report the difference from the shipping layout for each pair.",
+				"Recommend retaining or selecting one fixed seed, or explicitly authoring the group. If changing the campaign seed, report affected groups throughout all 19 waves. Promotion is a separate content change; the regular game reads the checked-in seed on every attempt."
+			],
+			"size": "S",
+			"parent": null,
+			"plan": "docs/adr/0001-deterministic-sim-core.md D5"
 		}
 	]
 }

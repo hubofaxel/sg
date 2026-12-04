@@ -4,7 +4,9 @@
 
 | Document | Purpose |
 |----------|---------|
-| `DELIVERY_PLAN.md` | Current status, priorities, backlog — single source of planning truth |
+| [Delivery plan](DELIVERY_PLAN.md) | Current priorities, First Contact milestones and agent handoffs |
+| [Task list](tasks.json) | Task owners, dependencies and executable acceptance checks |
+| [ADR-0001](adr/0001-deterministic-sim-core.md) | Proposed simulation and replay contract. The campaign layout and run seed policy is decided. |
 | `RESPONSIVE_GAMEPLAY.md` | Rendering pipeline, safe-zone model, aspect-ratio behavior, mobile playability |
 | `asset-contracts.md` | Asset strategy, registry, acceptance criteria, generation policy |
 | `branding.md` | Brand system, color palette, icon deliverables, visual identity |

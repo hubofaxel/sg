@@ -68,6 +68,8 @@ const handle = mountGame(element, options);
 
 No Phaser types leak outside `packages/game`. All content validates against `@sg/contracts` schemas at startup.
 
+The [First Contact pilot plan](docs/DELIVERY_PLAN.md#first-contact-pilot) tracks the proposed shared simulation, fixed campaign formations, replay checks and same-phone playtest.
+
 ## Development
 
 - **Node 26 LTS and pnpm 12** via mise
