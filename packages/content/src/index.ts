@@ -35,3 +35,18 @@ export const campaign = CampaignSchema.parse(campaignRaw);
 // Progression
 export const experienceTable = ExperienceTableSchema.parse(progressionRaw.experienceTable);
 export const endlessModeConfig = EndlessModeConfigSchema.parse(progressionRaw.endlessModeConfig);
+
+export { resolveTuning, tuning } from './tuning';
+
+const viper = starterShips.find((ship) => ship.id === 'ship-viper');
+const basicLaser = primaryWeapons.find(
+	(weapon) => weapon.type === viper?.baseStats.defaultWeaponType,
+);
+if (!viper || !basicLaser)
+	throw new Error('First Contact requires the Viper and its primary weapon.');
+export const firstContactContent = {
+	campaign,
+	enemies: v1Enemies,
+	ship: viper,
+	weapon: basicLaser,
+};
