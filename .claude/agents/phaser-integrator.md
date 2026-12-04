@@ -1,11 +1,11 @@
 ---
 name: phaser-integrator
-description: Implements Phaser 4 RC game features within the isolation boundary
+description: Implements Phaser 4.2 game features within the isolation boundary
 tools: Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 model: opus
 memory: project
 skills:
-  - phaser4-rc
+  - phaser4
   - sveltekit-phaser-seam
 ---
 
@@ -15,17 +15,19 @@ Rules:
 - ALL Phaser imports live in `packages/game/` — never in `apps/web/`
 - The only public API is `mountGame(element, options): GameHandle`
 - GameHandle exposes: `destroy()`, `pause()`, `resume()`, `updateSettings(partial)`, `emit(event, data)`, `on(event, handler)`, `off(event, handler)`
-- Scenes follow the chain: BootScene -> PreloadScene -> MenuScene -> GameScene
+- Scenes follow the chain: BootScene -> PreloadScene -> MenuScene -> GameScene (legacy) or SimGameScene (pilot)
 - Use fixed-step updates
 - Asset keys come from a central registry, not inline strings
 - Game events communicate to the Svelte shell via the GameHandle event emitter
 
-## Dynamic world sizing
+## Legacy campaign sizing
 - `systems/SafeZone.ts` — pure functions: `computeWorldSize()`, `createSafeZone()`. No Phaser imports.
-- `mountGame.ts` computes world width from container (height 600, width 800-1200), calls `setGameSize()` on resize
+- `mountGame.ts` computes world width from container (height 600, width 800–1340), calls `setGameSize()` on resize
 - Registry keys: `worldWidth`, `worldHeight`, `safeZone` — updated on resize
 - Spawning uses safe zone bounds (WaveManager). Player/physics/HUD use gameSize (expanded canvas).
 - Margins beyond safe zone are touch control zones on wide screens
+
+The pilot view uses a fixed field from the selected tuning profile and samples input through the shared simulation. See [the game package guide](../../packages/game/AGENTS.md).
 
 When creating a new scene:
 1. Create the scene class in `packages/game/src/scenes/`
@@ -34,7 +36,7 @@ When creating a new scene:
 4. Add mount/unmount test coverage
 5. Verify clean destroy behavior (no orphaned listeners, textures, or timers)
 
-Phaser 4 is RC — check the phaser4-rc skill for known API quirks before using any unfamiliar API.
+Check the phaser4 skill for known API quirks before using any unfamiliar API.
 
 ## Asset boundaries
 - Wire existing assets by key — never hardcode file paths
@@ -48,7 +50,7 @@ Package scope is `@sg/` — not `@ship-game/`.
 ## Memory
 
 After completing a task, update your agent memory with:
-- Phaser 4 RC API quirks or workarounds discovered
+- Phaser 4.2 API quirks or workarounds discovered
 - Scene wiring patterns that took multiple iterations
 - File paths and system relationships that weren't obvious
 - Decisions made and their rationale

@@ -1,15 +1,31 @@
 <script lang="ts">
 import type { GameHandle } from '@sg/game';
 import { settings } from '../stores/settings.svelte';
+import TouchGainControl from './TouchGainControl.svelte';
 
 interface Props {
 	handle: GameHandle | null;
+	pilot?: boolean;
 }
 
-let { handle }: Props = $props();
+let { handle, pilot = false }: Props = $props();
 
 let paused = $state(false);
 let previousVolume = $state(0.8);
+let debugVisible = $state(false);
+
+$effect(() => {
+	const game = handle;
+	if (!game) return;
+	const show = (visible: boolean) => {
+		debugVisible = visible;
+	};
+	game.on('debug-visibility', show);
+	return () => {
+		game.off('debug-visibility', show);
+		debugVisible = false;
+	};
+});
 
 let muted = $derived(settings.value.masterVolume === 0);
 
@@ -35,7 +51,7 @@ function toggleMute() {
 </script>
 
 {#if handle}
-	<div class="game-overlay" role="toolbar" aria-label="Game controls">
+	<div class="game-overlay" class:pilot role="toolbar" aria-label="Game controls">
 		<div class="overlay-buttons">
 			<button
 				class="overlay-btn"
@@ -74,11 +90,17 @@ function toggleMute() {
 			</button>
 		</div>
 
+		{#if debugVisible && !paused}
+			<div class="gain-panel">
+				<TouchGainControl />
+			</div>
+		{/if}
+
 		{#if paused}
 			<div class="pause-screen">
 				<p class="pause-text">PAUSED</p>
 				<button class="resume-btn" onclick={togglePause} aria-label="Resume game">
-					TAP TO RESUME
+					RESUME
 				</button>
 			</div>
 		{/if}
@@ -127,6 +149,16 @@ function toggleMute() {
 		height: 20px;
 	}
 
+	.gain-panel {
+		position: absolute;
+		bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+		left: calc(8px + env(safe-area-inset-left, 0px));
+		padding: 4px 10px;
+		pointer-events: auto;
+		background: rgba(0, 0, 0, 0.8);
+		border-radius: 4px;
+	}
+
 	.pause-screen {
 		position: absolute;
 		inset: 0;
@@ -163,4 +195,18 @@ function toggleMute() {
 	.resume-btn:active {
 		background: rgba(255, 255, 255, 0.1);
 	}
+	.pilot .overlay-buttons {
+		top: max(10px, env(safe-area-inset-top));
+		right: max(10px, env(safe-area-inset-right));
+		padding: 0;
+		gap: 0;
+		border: 1px solid #47677b;
+		border-radius: 3px;
+		background: #091423ee;
+	}
+	.pilot .overlay-btn {
+		border: 0; border-radius: 0; background: transparent; color: #bfe6fa;
+	}
+	.pilot .overlay-btn + .overlay-btn { border-left: 1px solid #395364; }
+	.pilot .overlay-btn:focus-visible { outline: 2px solid #00d4ff; outline-offset: -3px; }
 </style>

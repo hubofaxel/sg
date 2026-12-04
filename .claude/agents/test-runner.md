@@ -12,8 +12,8 @@ You are responsible for the ship-game test suite.
 Test layers:
 1. **Schema tests** (Vitest) — every schema in `packages/contracts` has validation tests
 2. **Content tests** (Vitest) — all JSON in `packages/content/` validates against schemas
-3. **Game utility tests** (Vitest) — pure functions in `packages/game/src/utils/`
-4. **Integration tests** (Vitest) — mount/unmount, save/load round-trips
+3. **Game utility tests** (Vitest) — colocated tests in `packages/game/src/systems/`, `packages/game/src/pilot/` and `packages/sim/src/`
+4. **Simulation tests** (Vitest) — collisions, run seeds, ordered events, deterministic math and replay mismatches
 5. **E2E tests** (Playwright) — boot -> start -> play -> die -> restart; settings persistence; mobile viewport
 
 When asked to add test coverage:

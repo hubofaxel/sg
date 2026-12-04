@@ -5,14 +5,16 @@ description: Use dev server logs and Chrome DevTools MCP to diagnose runtime bro
 
 ## Browser Debugging Workflow
 
+For a production failure, run `pnpm observe`. Read the printed JSONL receipt for navigation status, browser exceptions, console messages and failed requests. The game canvas exposes its boot state in `data-game-state`.
+
 ### When you hit a runtime error
 
 1. First, check the dev server log: `tail -30 .dev-logs/vite-dev.log`
 2. If no server-side error, use Chrome DevTools MCP:
    - `navigate_page` to the failing route
    - `take_snapshot` to see what rendered
-   - `get_console_messages` to read JS errors
-   - `network_get_all_requests` to check for failed fetches
+   - `list_console_messages` to read JS errors
+   - `list_network_requests` to check for failed fetches
 3. Diagnose from the evidence — don't guess
 4. Fix the code
 5. Verify: navigate + snapshot again to confirm the fix
@@ -23,7 +25,7 @@ description: Use dev server logs and Chrome DevTools MCP to diagnose runtime bro
 |---------|-------------|
 | White page, no errors | SSR hydration mismatch — check server log for `hydration` |
 | 500 Internal Error | Server-side throw — `tail .dev-logs/vite-dev.log` |
-| Page loads but game missing | `get_console_messages` for import/mount errors |
+| Page loads but game missing | `list_console_messages` for import/mount errors |
 | Game canvas black | Expected if no scenes render content yet; check `ready` event in console |
 | Styles broken | `take_snapshot` + check if Tailwind classes resolve |
 | Asset 404s | Check manifest paths have `/assets/` prefix; check `static/assets/` directory |
@@ -85,21 +87,22 @@ await page.setViewportSize({ width: 844, height: 390 });
 // Portrait (swap dimensions)
 await page.setViewportSize({ width: 390, height: 844 });
 
-// Verify rotate overlay appears in portrait
-await expect(page.locator('[data-testid="rotate-overlay"]')).toBeVisible();
+// Legacy campaign on a touch phone: verify its rotate overlay.
+// The portrait pilot stays playable at both viewport sizes.
+await expect(page.getByText('Rotate your device', { exact: true })).toBeVisible();
 
 // Back to landscape — overlay should disappear
 await page.setViewportSize({ width: 844, height: 390 });
-await expect(page.locator('[data-testid="rotate-overlay"]')).not.toBeVisible();
+await expect(page.getByText('Rotate your device', { exact: true })).not.toBeVisible();
 ```
 
 ### Touch interaction
 
 ```typescript
-// Simulate touch on left half of screen (joystick area)
+// Tap the flight field to launch
 await page.touchscreen.tap(200, 300);
 
-// Simulate touch drag (joystick movement)
+// Send a relative drag during flight
 // Note: Playwright touchscreen API is limited — for complex multi-touch,
 // use CDP session:
 const cdp = await page.context().newCDPSession(page);

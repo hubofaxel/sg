@@ -4,25 +4,6 @@
 // Usage: pnpm --filter @sg/asset-gen cli <command> [options]
 // ---------------------------------------------------------------------------
 
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-// Load .env from package root (tools/asset-gen/.env)
-const envPath = resolve(import.meta.dirname, '../.env');
-if (existsSync(envPath)) {
-	for (const line of readFileSync(envPath, 'utf-8').split('\n')) {
-		const trimmed = line.trim();
-		if (!trimmed || trimmed.startsWith('#')) continue;
-		const eqIdx = trimmed.indexOf('=');
-		if (eqIdx === -1) continue;
-		const key = trimmed.slice(0, eqIdx).trim();
-		const value = trimmed.slice(eqIdx + 1).trim();
-		if (!process.env[key]) {
-			process.env[key] = value;
-		}
-	}
-}
-
 const [command, ...args] = process.argv.slice(2);
 
 function parseFlag(flag: string): string | undefined {
@@ -38,12 +19,18 @@ function hasFlag(flag: string): boolean {
 async function main(): Promise<void> {
 	switch (command) {
 		case 'generate': {
+			const batchArg = parseFlag('--batch');
+			if (hasFlag('--batch') && (!batchArg || batchArg.startsWith('-')))
+				throw new Error('Supply a batch name after --batch.');
+			const batch = batchArg ?? new Date().toISOString().slice(0, 10);
 			const { generateAll, generateKey } = await import('./commands/generate.js');
 			const key = parseFlag('--key');
-			if (hasFlag('--all') || !key) {
-				await generateAll();
+			if (hasFlag('--all') && !key && !hasFlag('--key')) {
+				await generateAll(batch);
+			} else if (key && !key.startsWith('-') && !hasFlag('--all')) {
+				await generateKey(key, batch);
 			} else {
-				await generateKey(key);
+				throw new Error('Choose --key <asset-key> or explicitly select --all.');
 			}
 			break;
 		}

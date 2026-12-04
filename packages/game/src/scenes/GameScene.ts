@@ -86,11 +86,7 @@ export class GameScene extends Phaser.Scene {
 		// Physics world bounds — match expanded canvas
 		this.physics.world.setBounds(0, 0, width, height);
 
-		// Audio — read initial volume from registry (set by mountGame from options)
-		const volumes = this.registry.get('audioVolumes') as
-			| import('../systems/AudioManager').AudioVolumes
-			| undefined;
-		this.audioManager = new AudioManager(this, volumes);
+		this.audioManager = new AudioManager(this);
 
 		// Background — use first level's background key from campaign
 		this.setBackground(width, height);
@@ -234,6 +230,7 @@ export class GameScene extends Phaser.Scene {
 		// Debug overlay — toggle with backtick key
 		this.debugOverlay = new DebugOverlay({
 			scene: this,
+			onVisibilityChange: (visible) => this.eventBus.emit('debug-visibility', visible),
 			playerBullets: this.playerBulletPool,
 			enemyBullets: this.enemyBulletPool,
 			enemies: this.enemies,
@@ -283,7 +280,6 @@ export class GameScene extends Phaser.Scene {
 		this.handleMovement();
 		this.handleFiring(time);
 		this.updateEnemies(time);
-		this.bossManager?.update(time);
 		this.cleanupOffscreen();
 	}
 
@@ -291,6 +287,7 @@ export class GameScene extends Phaser.Scene {
 		const { width } = this.scale;
 		for (const obj of this.enemies.getChildren()) {
 			const enemy = obj as Phaser.GameObjects.Sprite | Phaser.GameObjects.Rectangle;
+			if (!enemy.active || !(enemy.body as Phaser.Physics.Arcade.Body).enable) continue;
 			updateEnemyMovement(enemy, width, this.player.x);
 			updateEnemyAttack(enemy, this.enemyBulletPool, this.player.x, this.player.y, time);
 			if (!enemy.getData('isBoss')) updateEnemyAnimation(enemy, time);
@@ -392,6 +389,8 @@ export class GameScene extends Phaser.Scene {
 		if (!bullet.active) return; // already released this physics step
 		const enemy = enemyObj as Phaser.GameObjects.Sprite | Phaser.GameObjects.Rectangle;
 
+		if (!enemy.active || !(enemy.body as Phaser.Physics.Arcade.Body).enable) return;
+
 		const damage = (bullet.getData('damage') as number) || this.weaponStats.damage;
 		this.playerBulletPool.release(bullet);
 
@@ -441,6 +440,8 @@ export class GameScene extends Phaser.Scene {
 		if (this.invincible || this.gameOver) return;
 
 		const enemy = enemyObj as Phaser.GameObjects.Sprite | Phaser.GameObjects.Rectangle;
+
+		if (!enemy.active || !(enemy.body as Phaser.Physics.Arcade.Body).enable) return;
 
 		// Bosses don't die on contact — player takes damage, boss stays
 		if (!enemy.getData('isBoss')) {
@@ -564,6 +565,7 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	private handleStageClear(): void {
+		if (this.gameOver || this.stageClear) return;
 		this.stageClear = true;
 		this.playerBulletPool.releaseAll();
 		this.enemyBulletPool.releaseAll();

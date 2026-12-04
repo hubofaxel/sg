@@ -30,9 +30,21 @@ test.describe('play page', () => {
 		await expect(page).toHaveTitle('Play — Ship Game');
 	});
 
-	test('renders game canvas container', async ({ page }) => {
+	test('finishes loading the game and its assets', async ({ page }) => {
 		await page.goto('/play');
-		await expect(page.locator('main.play-page')).toBeVisible();
+		await expect(page.locator('[data-game-state="ready"] canvas')).toBeVisible();
+	});
+
+	test('exposes fatal preload errors to players and diagnostics', async ({ page }) => {
+		await page.route('**/assets/asset-manifest.json', (route) => route.fulfill({ json: {} }));
+		const error = page.waitForEvent(
+			'console',
+			(message) =>
+				message.type() === 'error' && message.text().includes('Asset manifest validation failed'),
+		);
+		await Promise.all([page.goto('/play'), error]);
+		await expect(page.locator('[data-game-state="error"]')).toBeAttached();
+		await expect(page.getByRole('alert')).toContainText('Ship Game couldn’t load');
 	});
 });
 

@@ -2,9 +2,12 @@
 // mountGame — the ONE public entry point for the Phaser runtime
 // ---------------------------------------------------------------------------
 
+import { resolveTuning } from '@sg/content';
+import { TOUCH_GAIN, TouchGainSchema } from '@sg/contracts';
 import * as Phaser from 'phaser';
 import { GameEventBus } from './events';
 import { BootScene, GameScene, MenuScene, PreloadScene } from './scenes/index';
+import { SimGameScene } from './scenes/SimGameScene';
 import { getSafeAreaInsets } from './systems/SafeAreaInsets';
 import { computeWorldSize, createSafeZone } from './systems/SafeZone';
 import type { GameHandle, GameMountOptions } from './types';
@@ -20,12 +23,12 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	const containerHeight = container.clientHeight || DEFAULT_HEIGHT;
 	const minWidth = options.aspectRatio?.minWidth;
 	const maxWidth = options.aspectRatio?.maxWidth;
-	const { width: worldWidth, height: worldHeight } = computeWorldSize(
-		containerWidth,
-		containerHeight,
-		minWidth,
-		maxWidth,
-	);
+	const pilot = options.pilot;
+	const fixedField = pilot
+		? resolveTuning(pilot.profile, pilot.breach, pilot.follow).field
+		: undefined;
+	const { width: worldWidth, height: worldHeight } =
+		fixedField ?? computeWorldSize(containerWidth, containerHeight, minWidth, maxWidth);
 
 	const game = new Phaser.Game({
 		type: Phaser.AUTO,
@@ -34,6 +37,7 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		height: worldHeight,
 		pixelArt: options.pixelArt ?? true,
 		backgroundColor: '#000000',
+		transparent: Boolean(pilot),
 		scale: {
 			mode: Phaser.Scale.FIT,
 			autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -45,12 +49,12 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 				gravity: { x: 0, y: 0 },
 			},
 		},
-		scene: [BootScene, PreloadScene, MenuScene, GameScene],
+		scene: [BootScene, PreloadScene, MenuScene, pilot ? SimGameScene : GameScene],
 		banner: false,
 	});
 
 	// Store world dimensions, safe zone, and hardware insets in registry
-	const safeZone = createSafeZone(worldWidth, worldHeight);
+	const safeZone = createSafeZone(worldWidth, worldHeight, fixedField?.width, fixedField?.height);
 	game.registry.set('worldWidth', worldWidth);
 	game.registry.set('worldHeight', worldHeight);
 	game.registry.set('safeZone', safeZone);
@@ -59,6 +63,12 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 	// Stash base path and event bus in the registry so scenes can access them
 	game.registry.set('basePath', options.basePath ?? '');
 	game.registry.set('eventBus', eventBus);
+	if (pilot) game.registry.set('pilot', pilot);
+
+	game.registry.set(
+		'touchGain',
+		TouchGainSchema.safeParse(options.settings?.touchGain).data ?? TOUCH_GAIN.default,
+	);
 
 	// Stash settings in registry so scenes can read them
 	if (options.settings) {
@@ -67,11 +77,6 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		game.registry.set('sfxVolume', s.sfxVolume ?? 1.0);
 		game.registry.set('musicVolume', s.musicVolume ?? 0.7);
 		game.registry.set('showFps', s.showFps ?? false);
-		game.registry.set('audioVolumes', {
-			master: s.masterVolume ?? 0.8,
-			sfx: s.sfxVolume ?? 1.0,
-			music: s.musicVolume ?? 0.7,
-		});
 		game.registry.set('touchControlsEnabled', s.touchControlsEnabled ?? true);
 		game.registry.set('controlScheme', s.controlScheme ?? 'wasd');
 		game.registry.set('touchStyle', s.touchStyle ?? 'relative');
@@ -83,6 +88,9 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		// Debounce at 100ms to avoid thrashing setGameSize
 		if (resizeTimer) clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(() => {
+			// A phone rotation can move the cutout even when the authored field stays fixed.
+			game.registry.set('safeAreaInsets', getSafeAreaInsets());
+			if (fixedField) return;
 			const cw = container.clientWidth || DEFAULT_WIDTH;
 			const ch = container.clientHeight || DEFAULT_HEIGHT;
 			const newSize = computeWorldSize(cw, ch, minWidth, maxWidth);
@@ -98,7 +106,6 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 			game.registry.set('worldWidth', newSize.width);
 			game.registry.set('worldHeight', newSize.height);
 			game.registry.set('safeZone', newSafeZone);
-			game.registry.set('safeAreaInsets', getSafeAreaInsets());
 		}, 100);
 	};
 
@@ -119,6 +126,8 @@ export function mountGame(container: HTMLElement, options: GameMountOptions = {}
 		},
 		updateSettings(partial) {
 			for (const [key, value] of Object.entries(partial)) {
+				if (game.registry.get(key) === value) continue;
+				if (key === 'touchGain' && !TouchGainSchema.safeParse(value).success) continue;
 				game.registry.set(key, value);
 			}
 		},

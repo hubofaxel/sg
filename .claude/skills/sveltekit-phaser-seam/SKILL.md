@@ -21,7 +21,7 @@ a narrow event-based interface — never through shared mutable state.
   onMount(() => {
     handle = mountGame(container, { /* settings from store */ });
     handle.on('score', (s) => { /* update Svelte store */ });
-    handle.on('death', () => { /* trigger save, show overlay */ });
+    handle.on('death', () => { /* show outcome */ });
   });
 
   onDestroy(() => {
@@ -109,14 +109,14 @@ Pause is shell-authoritative. The game never self-pauses. All triggers (visibili
 
 ## Orientation Handling
 
-Shell detects portrait orientation and shows a rotate overlay. `RotateOverlay.svelte` only activates on touch-capable devices (`'ontouchstart' in window || navigator.maxTouchPoints > 0`). Desktop browsers in narrow windows do not trigger the overlay.
+The legacy campaign shell detects portrait orientation and shows a rotate overlay. The portrait pilot accepts either viewport and keeps its authored field for the run. `RotateOverlay.svelte` only activates on touch-capable devices (`'ontouchstart' in window || navigator.maxTouchPoints > 0`). Desktop browsers in narrow windows do not trigger the overlay.
 
 The game-side safety net: GameScene adapter cleared on pause. The shell overlay is the primary enforcement via `RotateOverlay`.
 
 ## Dynamic World Sizing and Margins
 
-The game uses dynamic world sizing — width varies 800-1200 based on container aspect ratio, height fixed at 600. A centered SafeZone (800x600) defines gameplay density. The margins between the safe zone and world edges serve as touch control surfaces on wide screens.
+The legacy campaign uses dynamic world sizing — width varies 800–1340 based on container aspect ratio, height fixed at 600. A centered SafeZone (800x600) defines gameplay density. The margins between the safe zone and world edges serve as touch control surfaces on wide screens.
 
-Margins are inside the Phaser canvas, not DOM elements. No CSS gutters or three-panel flex layouts are used.
+Legacy margins are inside the Phaser canvas. The pilot uses a fixed authored field with DOM layout around it.
 
 `GameOverlay.svelte` positions pause/mute buttons in the top-right of the canvas. On wide screens this falls in the right margin area. On 4:3 where margins are zero, buttons sit in the canvas corner. The overlay uses `pointer-events: none` on its container with `pointer-events: auto` on buttons only, so it doesn't interfere with canvas touch input.

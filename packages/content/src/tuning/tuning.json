@@ -1,0 +1,45 @@
+{
+	"field": {
+		"id": "landscape-baseline",
+		"width": 800,
+		"height": 600
+	},
+	"player": {
+		"startX": 400,
+		"startY": 520,
+		"clampMargin": 12,
+		"muzzleOffsetY": -20,
+		"invulnerabilitySeconds": 1.6,
+		"follow": "uncapped",
+		"followMaxSpeed": 300
+	},
+	"escape": {
+		"lineOffset": 20,
+		"penalty": "life",
+		"respectsInvulnerability": false,
+		"marksPerLife": 3,
+		"cleanWaveRecovery": 1
+	},
+	"bounds": {
+		"bulletMargin": 20
+	},
+	"spawn": {
+		"y": -20,
+		"margin": 40,
+		"vSpacing": 40
+	},
+	"enemyBullets": {
+		"width": 4,
+		"height": 8,
+		"aimedSpeed": 200,
+		"muzzleOffsetY": 10,
+		"firstShotDelaySeconds": 0
+	},
+	"movement": {
+		"sine": {
+			"amplitude": 120,
+			"frequency": 2
+		},
+		"verticalScale": 1
+	}
+}

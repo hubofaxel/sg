@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
-import type { AssetCatalogEntry } from '../config/asset-catalog.js';
+import { type AssetCatalogEntry, musicModel, soundEffectModel } from '../config/asset-catalog.js';
 import { buildAudioPrompt } from '../config/prompt-templates.js';
 
 let client: ElevenLabsClient | undefined;
@@ -43,6 +43,8 @@ export async function generateSfx(entry: AssetCatalogEntry): Promise<AudioResult
 	const prompt = buildAudioPrompt(entry);
 
 	const response = await el.textToSoundEffects.convert({
+		modelId: soundEffectModel,
+		outputFormat: entry.audioFormat === 'ogg' ? 'opus_48000_128' : 'mp3_44100_128',
 		text: prompt,
 		durationSeconds: entry.audioDuration,
 	});
@@ -55,23 +57,18 @@ export async function generateSfx(entry: AssetCatalogEntry): Promise<AudioResult
 export async function composeMusic(entry: AssetCatalogEntry): Promise<AudioResult> {
 	const el = getClient();
 
-	// biome-ignore lint/suspicious/noExplicitAny: ElevenLabs compose params vary by mode
-	let response: any;
-
-	if (entry.compositionPlan) {
-		// Composition plan mode — structured multi-section generation
-		response = await el.music.compose({
-			compositionPlan: entry.compositionPlan,
-		});
-	} else {
-		// Prompt mode — simple text-based generation
-		const prompt = buildAudioPrompt(entry);
-		response = await el.music.compose({
-			prompt,
-			musicLengthMs: entry.musicLengthMs ?? 120_000,
-			forceInstrumental: true,
-		});
-	}
+	const input = entry.compositionPlan
+		? { compositionPlan: entry.compositionPlan }
+		: {
+				prompt: buildAudioPrompt(entry),
+				musicLengthMs: entry.musicLengthMs ?? 120_000,
+				forceInstrumental: true,
+			};
+	const response = await el.music.compose({
+		...input,
+		modelId: musicModel,
+		outputFormat: entry.audioFormat === 'ogg' ? 'opus_48000_128' : 'mp3_48000_128',
+	});
 
 	const buffer = await streamToBuffer(response);
 	return { buffer, format: entry.audioFormat ?? 'mp3' };

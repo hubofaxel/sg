@@ -14,17 +14,29 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 24
+          node-version: 26.14.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - run: pnpm --filter @sg/web exec playwright install --with-deps chromium
+      - run: pnpm observe
         env:
-          BASE_PATH: '/${{ github.event.repository.name }}'
-      - uses: actions/upload-pages-artifact@v3
+          BASE_PATH: "/${{ github.event.repository.name }}"
+      - name: Save build and browser diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: game-pages-diagnostics
+          path: |
+            .dev-logs/vite-build-*
+            .dev-logs/runtime-*.jsonl
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: apps/web/build
 
@@ -40,4 +52,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1

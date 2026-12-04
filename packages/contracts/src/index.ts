@@ -94,6 +94,8 @@ export {
 	defaultGameSettings,
 	type GameSettings,
 	GameSettingsSchema,
+	TOUCH_GAIN,
+	TouchGainSchema,
 	type TouchStyle,
 	TouchStyleSchema,
 } from './settings/settings.schema';
@@ -112,6 +114,12 @@ export {
 	type ShipUpgradeStat,
 	ShipUpgradeStatSchema,
 } from './ship/ship.schema';
+export {
+	type FieldProfile,
+	FieldProfileSchema,
+	type Tuning,
+	TuningSchema,
+} from './tuning/tuning.schema';
 // Waves / Progression
 export {
 	type Campaign,
@@ -133,6 +141,7 @@ export {
 	type Wave,
 	WaveSchema,
 } from './wave/wave.schema';
+
 // Weapons
 export {
 	type PlayerWeaponState,

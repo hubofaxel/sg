@@ -10,4 +10,4 @@ Steps:
 7. If ff-only fails: `git checkout <branch> && git rebase main`, re-validate, retry merge
 8. Delete merged branch: `git branch -d <branch>`
 9. Clean up: remove `.dev-logs/handoffs/<branch>.json` if it exists
-10. Report final state — do NOT push (human decides)
+10. Report final state — publish only the refs authorized by the owner in this session

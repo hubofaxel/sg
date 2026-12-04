@@ -1,0 +1,123 @@
+{
+  "requestKey": "4f82eb6604b0232ae4da21225b723e0f63aa1e76e2bf37c8ca22e317826fb839",
+  "source": {
+    "sha256": "9699002586e9b9a4560f0ee5c85cd9d148a9eb8d5c45eb70092346ed78547229",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true,
+    "format": "png"
+  },
+  "runtime": {
+    "sha256": "0bff31bf51a0a84137c832470e36c26130c884f747e302ae96ffb013d3afb052",
+    "width": 192,
+    "height": 64
+  },
+  "geometry": {
+    "width": 192,
+    "height": 64,
+    "frames": [
+      {
+        "pose": "bank-left",
+        "sourceCrop": {
+          "left": 73,
+          "top": 302,
+          "width": 329,
+          "height": 366
+        },
+        "rect": [
+          0,
+          0,
+          64,
+          64
+        ],
+        "origin": [
+          32,
+          32
+        ],
+        "placed": {
+          "left": 11,
+          "top": 6,
+          "width": 37,
+          "height": 41
+        },
+        "visibleBounds": {
+          "left": 11,
+          "top": 6,
+          "width": 37,
+          "height": 41
+        },
+        "sha256": "716ba8991eaf40bf1225eccec3c47cc4ca107fec4f6178907d874ae2b27c59a6"
+      },
+      {
+        "pose": "neutral",
+        "sourceCrop": {
+          "left": 596,
+          "top": 293,
+          "width": 342,
+          "height": 410
+        },
+        "rect": [
+          64,
+          0,
+          64,
+          64
+        ],
+        "origin": [
+          32,
+          32
+        ],
+        "placed": {
+          "left": 10,
+          "top": 3,
+          "width": 43,
+          "height": 51
+        },
+        "visibleBounds": {
+          "left": 10,
+          "top": 3,
+          "width": 43,
+          "height": 51
+        },
+        "sha256": "e0051c9ef0e03aaac31d652e356ad41c9687965c68d5d6a28a489e97e23d9500"
+      },
+      {
+        "pose": "bank-right",
+        "sourceCrop": {
+          "left": 1134,
+          "top": 302,
+          "width": 329,
+          "height": 366
+        },
+        "rect": [
+          128,
+          0,
+          64,
+          64
+        ],
+        "origin": [
+          32,
+          32
+        ],
+        "placed": {
+          "left": 14,
+          "top": 7,
+          "width": 37,
+          "height": 41
+        },
+        "visibleBounds": {
+          "left": 14,
+          "top": 7,
+          "width": 37,
+          "height": 41
+        },
+        "sha256": "6f3d996b1d282d54c0cc8341bfcd620c6c2ae8594ba9eca3a13345a09bf9498c"
+      }
+    ],
+    "visibleColors": 15,
+    "alpha": "binary",
+    "margin": 0,
+    "spacing": 0
+  },
+  "sharp": "0.35.6",
+  "vips": "8.18.8"
+}

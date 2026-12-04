@@ -6,17 +6,12 @@ describe('ControlSchemeSchema', () => {
 		expect(ControlSchemeSchema.parse(value)).toBe(value);
 	});
 
-	it.each([
-		'gamepad',
-		'',
-		'WASD',
-		'keyboard',
-		123,
-		null,
-		undefined,
-	])('rejects invalid value: %s', (value) => {
-		expect(() => ControlSchemeSchema.parse(value)).toThrow();
-	});
+	it.each(['gamepad', '', 'WASD', 'keyboard', 123, null, undefined])(
+		'rejects invalid value: %s',
+		(value) => {
+			expect(() => ControlSchemeSchema.parse(value)).toThrow();
+		},
+	);
 });
 
 describe('GameSettingsSchema', () => {
@@ -35,6 +30,15 @@ describe('GameSettingsSchema', () => {
 		const settings = GameSettingsSchema.parse(persisted);
 		expect(settings.controlScheme).toBe('wasd');
 		expect(settings.masterVolume).toBe(0.5);
+		expect(settings.touchGain).toBe(1);
+	});
+
+	it.each([0.75, 1.05, 1.5, 2.5])('round-trips a touch gain of %s', (touchGain) => {
+		expect(GameSettingsSchema.parse({ touchGain }).touchGain).toBe(touchGain);
+	});
+
+	it.each([0.7, 1.01, 2.55])('rejects unsupported touch gain %s', (touchGain) => {
+		expect(GameSettingsSchema.safeParse({ touchGain }).success).toBe(false);
 	});
 
 	it('round-trip parse is stable', () => {

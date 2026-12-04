@@ -42,6 +42,14 @@ if [ -n "$rune_in_ts" ]; then
 	violations=$((violations + 1))
 fi
 
+if ! node "$ROOT/tools/scripts/check-sim-boundaries.mjs"; then
+	violations=$((violations + 1))
+fi
+
+if ! node "$ROOT/tools/scripts/check-field-prompts.mjs"; then
+	violations=$((violations + 1))
+fi
+
 if [ "$violations" -gt 0 ]; then
 	echo ""
 	echo "$violations boundary violation(s) found."

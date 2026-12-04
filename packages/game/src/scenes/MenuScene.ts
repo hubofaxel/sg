@@ -1,5 +1,7 @@
+import { firstContactContent } from '@sg/content';
 import * as Phaser from 'phaser';
 import type { GameEventBus } from '../events';
+import { fieldPrompt } from '../systems/fieldPrompt';
 import { computeTextScaleFactor, scaleFontSize } from '../systems/HudScale';
 import { SCENE_KEYS } from './index';
 
@@ -13,6 +15,7 @@ const SCROLL_SPEED = 15;
 
 export class MenuScene extends Phaser.Scene {
 	private eventBus!: GameEventBus;
+	private previewShip?: Phaser.GameObjects.Sprite;
 	private titleText!: Phaser.GameObjects.Text;
 	private promptText!: Phaser.GameObjects.Text;
 	private scoreText: Phaser.GameObjects.Text | null = null;
@@ -21,6 +24,7 @@ export class MenuScene extends Phaser.Scene {
 	private resizeListener: (() => void) | null = null;
 	private lastScore: number | undefined;
 	private launching = false;
+	private announcedReady = false;
 
 	constructor() {
 		super({ key: SCENE_KEYS.Menu });
@@ -31,15 +35,23 @@ export class MenuScene extends Phaser.Scene {
 		this.lastScore = data?.lastScore;
 		this.launching = false;
 		this.scoreText = null;
+		this.previewShip = undefined;
+		this.bg1 = null;
+		this.bg2 = null;
 	}
 
 	create(): void {
 		const { width, height } = this.scale;
 		const textScale = this.getTextScale();
+		const pilot = this.registry.has('pilot');
 
 		// Scrolling starfield — two copies for seamless vertical loop
 		const bgKey = 'bg-starfield-sparse';
-		if (this.textures.exists(bgKey)) {
+		if (pilot) {
+			this.previewShip = this.add
+				.sprite(width / 2, height * 0.34, firstContactContent.ship.spriteKey, 1)
+				.setScale(1.7);
+		} else if (this.textures.exists(bgKey)) {
 			this.bg1 = this.add.image(width / 2, height / 2, bgKey);
 			this.bg1.setDisplaySize(width, height);
 			this.bg1.setDepth(-1);
@@ -53,11 +65,17 @@ export class MenuScene extends Phaser.Scene {
 
 		// Title
 		this.titleText = this.add
-			.text(width / 2, height * 0.28, 'SHIP GAME', {
-				fontSize: `${scaleFontSize(48, textScale)}px`,
-				fontFamily: 'monospace',
-				color: '#ffffff',
-			})
+			.text(
+				width / 2,
+				height * (pilot ? 0.52 : 0.28),
+				pilot ? firstContactContent.campaign.stages[0].levels[0].name.toUpperCase() : 'SHIP GAME',
+				{
+					fontSize: `${scaleFontSize(48, textScale)}px`,
+					fontFamily: 'monospace',
+					color: '#ffffff',
+					fontStyle: pilot ? 'bold' : 'normal',
+				},
+			)
 			.setOrigin(0.5)
 			.setAlpha(0);
 
@@ -74,12 +92,12 @@ export class MenuScene extends Phaser.Scene {
 		}
 
 		// Launch prompt
-		const promptY = this.lastScore != null ? 0.55 : 0.5;
+		const promptY = pilot ? 0.66 : this.lastScore != null ? 0.55 : 0.5;
 		this.promptText = this.add
-			.text(width / 2, height * promptY, 'TAP TO LAUNCH', {
+			.text(width / 2, height * promptY, fieldPrompt('launch').toUpperCase(), {
 				fontSize: `${scaleFontSize(18, textScale)}px`,
 				fontFamily: 'monospace',
-				color: '#00ff88',
+				color: pilot ? '#96eaff' : '#00ff88',
 			})
 			.setOrigin(0.5)
 			.setAlpha(0);
@@ -102,6 +120,7 @@ export class MenuScene extends Phaser.Scene {
 			delay: 300,
 			ease: 'Sine.easeOut',
 			onComplete: () => {
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 				// Pulse the prompt after it fades in
 				this.tweens.add({
 					targets: this.promptText,
@@ -117,6 +136,14 @@ export class MenuScene extends Phaser.Scene {
 		const launch = () => this.launchGame();
 		this.input.keyboard?.once('keydown-SPACE', launch);
 		this.input.once('pointerdown', launch);
+		const surface = pilot ? this.game.canvas.parentElement : null;
+		const launchFromMargin = (event: PointerEvent) => {
+			if (event.target === surface && !this.game.isPaused) launch();
+		};
+		surface?.addEventListener('pointerdown', launchFromMargin);
+		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+			surface?.removeEventListener('pointerdown', launchFromMargin),
+		);
 
 		// Resize handling
 		this.resizeListener = () => this.layoutForResize();
@@ -129,6 +156,11 @@ export class MenuScene extends Phaser.Scene {
 		});
 
 		this.eventBus.emit('scene-change', 'menu');
+		// Startup is complete when the menu can consume the first launch gesture.
+		if (!this.announcedReady) {
+			this.announcedReady = true;
+			this.eventBus.emit('ready');
+		}
 	}
 
 	update(_time: number, delta: number): void {
@@ -190,10 +222,11 @@ export class MenuScene extends Phaser.Scene {
 			this.bg2.setDisplaySize(width, height);
 		}
 
-		this.titleText.setPosition(width / 2, height * 0.28);
+		this.previewShip?.setPosition(width / 2, height * 0.34);
+		this.titleText.setPosition(width / 2, height * (this.previewShip ? 0.52 : 0.28));
 		this.titleText.setFontSize(scaleFontSize(48, textScale));
 
-		const promptY = this.lastScore != null ? 0.55 : 0.5;
+		const promptY = this.previewShip ? 0.66 : this.lastScore != null ? 0.55 : 0.5;
 		this.promptText.setPosition(width / 2, height * promptY);
 		this.promptText.setFontSize(scaleFontSize(18, textScale));
 

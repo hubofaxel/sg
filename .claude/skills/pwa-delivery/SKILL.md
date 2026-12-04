@@ -5,6 +5,10 @@ description: PWA configuration using @vite-pwa/sveltekit. Load when working on s
 
 ## PWA Delivery with @vite-pwa/sveltekit
 
+### Future portrait install target
+
+The shipped manifest still requests landscape for the legacy campaign. Coordinate the portrait manifest, Home → Play, and ordinary play URL at campaign cutover. This example describes the planned configuration.
+
 ### Setup
 ```typescript
 // vite.config.ts
@@ -22,7 +26,7 @@ export default defineConfig({
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'fullscreen',
-        orientation: 'landscape',
+        orientation: 'portrait',
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,webp,json}'],

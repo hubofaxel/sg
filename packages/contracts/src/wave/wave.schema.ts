@@ -146,6 +146,7 @@ export type EndlessModeConfig = z.infer<typeof EndlessModeConfigSchema>;
 
 export const CampaignSchema = z
 	.object({
+		layoutSeed: z.uint32().default(1),
 		id: EntityIdSchema,
 		name: z.string().min(1).max(64),
 		stages: z.array(StageSchema).min(1),

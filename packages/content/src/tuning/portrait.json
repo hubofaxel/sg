@@ -1,0 +1,21 @@
+{
+	"field": {
+		"id": "portrait-trial",
+		"width": 600,
+		"height": 800
+	},
+	"player": {
+		"startX": 300,
+		"startY": 693
+	},
+	"spawn": {
+		"margin": 30,
+		"vSpacing": 30
+	},
+	"movement": {
+		"sine": {
+			"amplitude": 90
+		},
+		"verticalScale": 1.3125
+	}
+}

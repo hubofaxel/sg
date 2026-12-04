@@ -21,8 +21,8 @@ When delegated a problem:
 2. **If no server-side error, check the browser**
    - Use Chrome DevTools MCP to navigate to the failing route
    - `take_snapshot` to see what rendered
-   - `get_console_messages` to read JS errors
-   - `network_get_all_requests` to check HTTP status codes
+   - `list_console_messages` to read JS errors
+   - `list_network_requests` to check HTTP status codes
 
 3. **Correlate and diagnose**
    - Map error messages to specific files using `grep -r`

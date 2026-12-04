@@ -1,6 +1,7 @@
 {
 	"id": "campaign-main",
 	"name": "Main Campaign",
+	"layoutSeed": 1,
 	"stages": [
 		{
 			"id": "stage-1-outer-rim",

@@ -17,19 +17,19 @@ description: Branch strategy and atomic shipping workflow. Load when committing,
 3. If green: `git checkout main && git merge --ff-only feat/<slug>`
 4. If merge conflict: rebase feature branch onto main, re-validate, retry
 5. Delete merged branch: `git branch -d feat/<slug>`
-6. Human pushes when ready — agents never push
+6. Push the named refs when the owner authorizes publication in this session.
 
 ### Commit discipline
 - Conventional commits: `type(scope): imperative description`
 - Types: feat, fix, chore, test, docs, refactor, style, perf
-- Scopes: web, game, contracts, content, ui, asset-gen, repo
+- Scopes: web, game, sim, contracts, content, ui, asset-gen, repo
 - Imperative mood: "add weapon schema" not "added weapon schema"
 - One logical change per commit
 - Never `--no-verify`
-- GPG signed
+- Use the signing identity configured for the selected checkout.
 
 ### Pre-commit checklist
-1. All files formatted (`pnpm format`)
+1. Staged files pass `pnpm precommit`
 2. No lint errors (`pnpm lint`)
 3. Types check (`pnpm check`)
 4. Tests pass (`pnpm test --run`)

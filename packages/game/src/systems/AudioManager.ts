@@ -23,11 +23,11 @@ export class AudioManager {
 	// biome-ignore lint/suspicious/noExplicitAny: Phaser registry event callbacks use varying signatures
 	private registryListeners: Array<{ event: string; fn: (...args: any[]) => void }> = [];
 
-	constructor(scene: Phaser.Scene, volumes?: Partial<AudioVolumes>) {
+	constructor(scene: Phaser.Scene) {
 		this.scene = scene;
-		this.masterVol = volumes?.master ?? 0.8;
-		this.sfxVol = volumes?.sfx ?? 1.0;
-		this.musicVol = volumes?.music ?? 0.7;
+		this.masterVol = scene.registry.get('masterVolume') ?? 0.8;
+		this.sfxVol = scene.registry.get('sfxVolume') ?? 1.0;
+		this.musicVol = scene.registry.get('musicVolume') ?? 0.7;
 
 		// Subscribe to runtime volume changes via registry
 		this.onRegistryChange('masterVolume', (_: unknown, value: number) => {

@@ -72,6 +72,19 @@ describe('computeWorldSize', () => {
 });
 
 describe('createSafeZone', () => {
+	it('uses the whole portrait pilot field after rotation', () => {
+		expect(createSafeZone(600, 800, 600, 800)).toEqual({
+			x: 0,
+			y: 0,
+			width: 600,
+			height: 800,
+			centerX: 300,
+			centerY: 400,
+			right: 600,
+			bottom: 800,
+		});
+	});
+
 	it('returns origin (0,0) at 4:3 (800x600)', () => {
 		const sz = createSafeZone(800, 600);
 		expect(sz.x).toBe(0);

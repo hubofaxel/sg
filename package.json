@@ -2,9 +2,9 @@
 	"name": "sg",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@10.31.0+sha512.e3927388bfaa8078ceb79b748ffc1e8274e84d75163e67bc22e06c0d3aed43dd153151cbf11d7f8301ff4acb98c68bdc5cadf6989532801ffafe3b3e4a63c268",
+	"packageManager": "pnpm@12.26.0",
 	"engines": {
-		"node": ">=24"
+		"node": ">=26.14.0"
 	},
 	"scripts": {
 		"dev": "pnpm --filter @sg/web dev",
@@ -17,24 +17,29 @@
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
-		"validate": "pnpm check && pnpm lint && pnpm build && pnpm test && pnpm test:e2e && pnpm asset:validate && bash tools/scripts/check-boundaries.sh",
+		"validate": "pnpm awareness:check && pnpm check && pnpm lint && pnpm build && pnpm test && SG_PREBUILT=1 pnpm test:e2e && pnpm asset:validate && bash tools/scripts/check-boundaries.sh",
 		"asset:gen": "pnpm --filter @sg/asset-gen cli generate --all",
 		"asset:assemble": "pnpm --filter @sg/asset-gen cli assemble --all",
 		"asset:manifest": "pnpm --filter @sg/asset-gen cli manifest",
 		"asset:validate": "pnpm --filter @sg/asset-gen cli validate",
 		"asset:placeholder": "pnpm --filter @sg/asset-gen cli placeholder --all",
 		"asset:rebuild": "pnpm asset:gen && pnpm asset:assemble && pnpm asset:manifest && pnpm asset:validate",
-		"agents:sync": "bash tools/scripts/gen-agents-md.sh"
-	},
-	"pnpm": {
-		"onlyBuiltDependencies": [
-			"esbuild",
-			"sharp"
-		]
+		"agents:sync": "bash tools/scripts/gen-agents-md.sh",
+		"build:pages": "BASE_PATH=${BASE_PATH-/sg} pnpm build",
+		"smoke:pages": "node apps/web/scripts/observe-pages.mjs",
+		"observe": "pnpm build:pages && pnpm smoke:pages",
+		"sim": "node --import tsx tools/sim/src/index.ts",
+		"map": "node tools/scripts/system-map.mjs",
+		"awareness:check": "bash tools/scripts/gen-agents-md.sh --check && node tools/scripts/system-map.mjs --check",
+		"precommit": "bash tools/scripts/precommit.sh",
+		"hooks:install": "bash tools/scripts/install-precommit.sh"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.3.0",
-		"vitest": "^4.0.0",
-		"typescript": "^5.9.3"
+		"@biomejs/biome": "^2.6.10",
+		"@playwright/mcp": "0.0.86",
+		"chrome-devtools-mcp": "1.15.0",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2",
+		"tsx": "^4.23.15"
 	}
 }

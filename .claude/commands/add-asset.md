@@ -13,7 +13,7 @@ Steps:
    - For audio: describe sound character, duration feel, context in gameplay
 5. If a new asset type is needed (beyond sprite-sheet, image, audio), update `packages/contracts/src/asset/asset.schema.ts` and the barrel in `packages/contracts/src/index.ts`
 6. Run `pnpm asset:placeholder` to generate the placeholder PNG (images only)
-7. Generate via AI: `pnpm --filter @sg/asset-gen cli generate --key <key>` (requires direnv API keys)
+7. Generate via AI: `pnpm --filter @sg/asset-gen cli generate --key <key>` (requires provider credentials)
    - Output goes to `.work/staging/<key>/<timestamp>/`
 8. Review: `pnpm --filter @sg/asset-gen cli staging --key <key>`
    - Check against acceptance criteria in `docs/asset-contracts.md`
@@ -34,8 +34,7 @@ Required information:
 - **source strategy**: One of `generated-final`, `generated-source`, `code-drawn`, `deferred`
 - **owning system**: Which game system consumes this asset
 
-API keys loaded via direnv + gopass (`ship-game/openai-api-key`, `ship-game/elevenlabs-api-key`).
-For CLI without direnv: `eval "$(direnv export bash)"` before running generate commands.
+Follow [the image production workflow](../../docs/asset-generation-advice.md) for Sunburst batches and the [asset package guide](../../tools/asset-gen/AGENTS.md) for audio.
 
 ## Failure recovery
 If any step fails:

@@ -41,6 +41,7 @@ export class BossManager {
 	private currentPhaseIndex = 0;
 	private maxHealth: number;
 	private started = false;
+	private entryComplete = false;
 	private defeated = false;
 	private minionTimers: Phaser.Time.TimerEvent[] = [];
 
@@ -76,17 +77,8 @@ export class BossManager {
 
 		// Warning banner
 		this.showWarningBanner(() => {
-			this.spawnBoss();
+			if (!this.defeated) this.spawnBoss();
 		});
-	}
-
-	/** Called each frame from GameScene.update */
-	update(_time: number): void {
-		if (!this.started || this.defeated) return;
-		if (!this.bossSprite?.active) return;
-
-		this.checkPhaseTransition();
-		this.updateMinionCounts();
 	}
 
 	/** Notify that boss was hit — returns true if boss died */
@@ -100,14 +92,13 @@ export class BossManager {
 			return true;
 		}
 
+		this.checkPhaseTransition(currentHealth);
 		return false;
 	}
 
 	stop(): void {
 		this.defeated = true;
-		for (const timer of this.minionTimers) {
-			timer.destroy();
-		}
+		this.scene.time.removeEvent(this.minionTimers);
 		this.minionTimers = [];
 	}
 
@@ -228,6 +219,8 @@ export class BossManager {
 			duration: 1500,
 			ease: 'Power2',
 			onComplete: () => {
+				if (this.defeated) return;
+				this.entryComplete = true;
 				body.setImmovable(false);
 				this.bossSprite.setData('spawnTime', this.scene.time.now);
 				this.startMinionSpawns();
@@ -256,27 +249,16 @@ export class BossManager {
 		bs.setData('lastFired', 0);
 	}
 
-	private checkPhaseTransition(): void {
-		const health = this.bossSprite.getData('health') as number;
+	private checkPhaseTransition(health: number): void {
 		const ratio = health / this.maxHealth;
-
-		// Find the correct phase for current health
 		const phases = this.boss.phases;
-		let targetPhase = 0;
-		for (let i = phases.length - 1; i >= 0; i--) {
-			if (ratio <= phases[i].healthThreshold) {
-				targetPhase = i;
-			}
-		}
+		const next = phases.findLastIndex((phase) => ratio <= phase.healthThreshold);
+		if (next <= this.currentPhaseIndex) return;
 
-		if (targetPhase !== this.currentPhaseIndex) {
-			this.currentPhaseIndex = targetPhase;
-			this.applyPhaseData(phases[targetPhase]);
-			this.restartMinionSpawns();
-
-			// Phase transition screen shake
-			screenShake(this.scene, 0.006, 200);
-		}
+		this.currentPhaseIndex = next;
+		this.applyPhaseData(phases[next]);
+		if (this.entryComplete) this.restartMinionSpawns();
+		screenShake(this.scene, 0.006, 200);
 	}
 
 	private createHealthBar(): void {
@@ -328,9 +310,7 @@ export class BossManager {
 	}
 
 	private restartMinionSpawns(): void {
-		for (const timer of this.minionTimers) {
-			timer.destroy();
-		}
+		this.scene.time.removeEvent(this.minionTimers);
 		this.minionTimers = [];
 		this.startMinionSpawns();
 	}
@@ -367,10 +347,6 @@ export class BossManager {
 			}
 		}
 		return count;
-	}
-
-	private updateMinionCounts(): void {
-		// Minion count enforcement is handled in scheduleMinionSpawns callback
 	}
 
 	private spawnMinion(def: Enemy): void {
@@ -411,13 +387,12 @@ export class BossManager {
 	}
 
 	private handleBossDefeat(): void {
-		this.defeated = true;
-
-		// Stop minion spawns
-		for (const timer of this.minionTimers) {
-			timer.destroy();
-		}
-		this.minionTimers = [];
+		this.stop();
+		// Keep the sprite visible for the explosion while retiring it from combat now.
+		const body = this.bossSprite.body as Phaser.Physics.Arcade.Body;
+		body.stop();
+		body.enable = false;
+		this.scene.tweens.killTweensOf(this.bossSprite);
 
 		// Dramatic screen shake
 		screenShake(this.scene, 0.015, 500);

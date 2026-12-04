@@ -37,8 +37,7 @@
 			"Bash(bash tools/scripts/*)",
 			"Bash(chmod *)",
 			"mcp__chrome-devtools__*",
-			"mcp__playwright__*",
-			"mcp__github__*"
+			"mcp__playwright__*"
 		],
 		"deny": [
 			"Bash(pnpm publish *)"
@@ -47,16 +46,11 @@
 	"hooks": {
 		"SessionStart": [
 			{
-				"matcher": "cli",
+				"matcher": "startup|resume",
 				"hooks": [
 					{
 						"type": "command",
-						"command": "bash .claude/hooks/load-env.sh",
-						"timeout": 10000
-					},
-					{
-						"type": "command",
-						"command": "if [ -f \"$CLAUDE_PROJECT_DIR/apps/web/package.json\" ] && ! curl -s http://localhost:5173 >/dev/null 2>&1; then echo '{\"additionalContext\": \"Dev server is not running. Start it with: bash tools/scripts/dev-server.sh\"}'; fi",
+						"command": "printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Run pnpm observe for the Pages artifact. Local Vite browser diagnostics appear in .dev-logs/vite-dev.log.\"}}'",
 						"timeout": 5000
 					}
 				]
@@ -102,18 +96,13 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "fp=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.file_path // .path // empty' 2>/dev/null); [ -z \"$fp\" ] && exit 0; case \"$fp\" in *.ts|*.tsx|*.svelte|*.js|*.jsx|*.json|*.css) npx @biomejs/biome check --write \"$fp\" 2>/dev/null || true;; esac",
-						"timeout": 15000
+						"command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/edit-receipt.sh\"",
+						"timeout": 15
 					},
 					{
 						"type": "command",
-						"command": "fp=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.file_path // .path // empty' 2>/dev/null); [ -z \"$fp\" ] && exit 0; case \"$fp\" in *.svelte|*.ts|*.js|*.css) sleep 2; if [ -f \"$CLAUDE_PROJECT_DIR/.dev-logs/vite-dev.log\" ]; then ERRORS=$(tail -30 \"$CLAUDE_PROJECT_DIR/.dev-logs/vite-dev.log\" | grep -i 'error\\|500\\|SyntaxError\\|TypeError\\|Cannot find' | tail -5); if [ -n \"$ERRORS\" ]; then echo \"{\\\"additionalContext\\\": \\\"Dev server errors after edit:\\n$ERRORS\\\"}\"; fi; fi;; esac",
-						"timeout": 10000
-					},
-					{
-						"type": "command",
-						"command": "fp=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r '.file_path // .path // empty' 2>/dev/null); [ -n \"$fp\" ] && echo \"{\\\"ts\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\",\\\"agent\\\":\\\"${CLAUDE_AGENT_NAME:-main}\\\",\\\"branch\\\":\\\"$(git branch --show-current 2>/dev/null || echo unknown)\\\",\\\"tool\\\":\\\"$CLAUDE_TOOL\\\",\\\"file\\\":\\\"$fp\\\"}\" >> \"${CLAUDE_PROJECT_DIR:-.}/.dev-logs/agent-audit.jsonl\" 2>/dev/null; exit 0",
-						"timeout": 3000
+						"command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/vite-diagnostics.sh\"",
+						"timeout": 5
 					}
 				]
 			}

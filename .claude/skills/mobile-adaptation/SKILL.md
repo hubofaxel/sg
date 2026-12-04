@@ -10,16 +10,18 @@ Load this skill when working on any mobile-related task. Source documents:
 - `docs/DELIVERY_PLAN.md` — current status and priorities
 - `docs/archive/mobile-migration-2026/` — historical implementation docs (for reference only)
 
+The pilot renders a fixed field selected at mount. Its shell accepts relative drag outside the controls across the phone surface. The sizing model below describes the legacy campaign.
+
 ## Four Size Domains
 
 | Domain | Owner | Definition |
 |---|---|---|
-| World size | Phaser | Dynamic: height fixed at 600, width computed from container aspect ratio (800-1200). `computeWorldSize()` in `systems/SafeZone.ts`. |
-| Display size | Phaser Scale Manager | Physical pixel dimensions. FIT mode scales the dynamic world into the container. Access via `scale.displaySize`. |
+| World size | Phaser | Dynamic: height fixed at 600, width computed from container aspect ratio (800–1340). `computeWorldSize()` in `systems/SafeZone.ts`. |
+| Display size | Phaser Scale Manager | Displayed canvas dimensions in CSS pixels. FIT mode scales the dynamic world into the container. Access via `scale.displaySize`. |
 | Shell size | SvelteKit / CSS | Browser viewport and DOM layout. Owns safe areas, orientation overlays, fullscreen container. |
-| Margin size | Phaser (safe zone math) | Space between safe zone edges and world edges. On 20:9 phones ~200px per side. On 4:3 devices, zero. Touch control zones on wide screens. |
+| Margin size | Phaser (safe zone math) | Space between safe zone edges and world edges. On 20:9 phones roughly 267 world units per side. On 4:3 devices, zero. Touch control zones on wide screens. |
 
-**World sizing:** `mountGame.ts` measures the container, calls `computeWorldSize()` to get width (800-1200), creates the Phaser game at that size, and calls `setGameSize()` on resize. A centered `SafeZone` (800x600) defines the gameplay density area — all spawning, wave patterns, and boss encounters are authored against this rectangle.
+**World sizing:** `mountGame.ts` measures the container, calls `computeWorldSize()` to get width (800–1340), creates the Phaser game at that size, and calls `setGameSize()` on resize. A centered `SafeZone` (800x600) defines the gameplay density area — all spawning, wave patterns, and boss encounters are authored against this rectangle.
 
 ## SafeZone Architecture
 
@@ -48,9 +50,9 @@ interface InputIntent {
 Three adapters:
 - `KeyboardInput` — cursor + WASD, `isPositionDelta: false`, velocity-based
 - `TouchInput` — floating joystick, `isPositionDelta: false`, velocity-based
-- `RelativeTouchInput` — 1:1 finger tracking (Pew Pew style), `isPositionDelta: true`, position delta
+- `RelativeTouchInput` — relative finger tracking with adjustable gain (default 1×), `isPositionDelta: true`, position delta
 
-All use DOM pointer events on the canvas (not Phaser's input system) for reliable touch in Phaser 4 RC. All emit `fireHeld: true` unconditionally (auto-fire). Touch adapters restrict activation to left half of canvas (`x < width / 2`).
+Touch adapters listen for DOM pointer events on the canvas. Relative drags start anywhere on the canvas. The floating joystick starts on the left half. The adapters all emit `fireHeld: true` for auto-fire.
 
 **`isPositionDelta` branching in GameScene:** When true, `handleMovement()` applies moveVector as `player.x += delta` (clamped to world bounds). When false, applies as `body.setVelocity(vx, vy)`.
 
@@ -63,10 +65,10 @@ Activation: capability check at mount (`'ontouchstart' in window || navigator.ma
 ## Margin-Based Controls
 
 On wide screens, the safe zone margins serve as touch control zones:
-- **Left margin:** Movement input (RelativeTouchInput). Touch anywhere in the left half activates tracking.
+- **Play surface:** A relative drag starts anywhere on the canvas, including either margin. Touch gain determines ship travel per unit of finger travel.
 - **Right margin:** GameOverlay buttons (pause, mute) positioned in top-right. On 4:3 where margins are zero, buttons fall back to canvas corner.
 
-No DOM gutters — margins are inside the Phaser canvas. GameOverlay uses `pointer-events: none` on its container with `pointer-events: auto` on buttons only.
+No DOM gutters — margins are inside the Phaser canvas. GameOverlay uses `pointer-events: none` on its container with `pointer-events: auto` on its controls and the pause screen.
 
 ## Runtime Settings Transport
 
@@ -88,12 +90,9 @@ Per-element pixel floors after clamping:
 
 ## Orientation Strategy
 
-Three layers:
-1. Manifest: `"orientation": "landscape"` (advisory for PWA installs)
-2. Shell overlay: `RotateOverlay.svelte` shown when portrait AND touch device
-3. Game pause: adapter cleared on portrait
+Ship Game targets a portrait playfield. The First Contact pilot supports touch flight and keyboard play. Prompt wording follows the input method. A wide viewport can display the same tall encounter.
 
-No `screen.orientation.lock()`. iOS Safari doesn't support it.
+The legacy campaign uses a landscape manifest hint and a rotate overlay on portrait touch devices. Update its public entry, install hint and associated tests together when the complete portrait campaign is ready. See [the decision and preservation reference](../../../docs/PORTRAIT_DIRECTION.md).
 
 ## Boundary Rules
 

@@ -1,0 +1,93 @@
+{
+  "source": "runtime path",
+  "errors": [],
+  "states": [
+    {
+      "scene": "GameScene",
+      "texture": "ship-viper",
+      "frame": 1,
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "origin": [
+        32,
+        32
+      ],
+      "body": [
+        24,
+        24
+      ],
+      "offset": [
+        20,
+        20
+      ],
+      "playerX": 400,
+      "velocityX": 0,
+      "viewport": [
+        800,
+        600
+      ]
+    },
+    {
+      "scene": "GameScene",
+      "texture": "ship-viper",
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "origin": [
+        32,
+        32
+      ],
+      "body": [
+        24,
+        24
+      ],
+      "offset": [
+        20,
+        20
+      ],
+      "playerX": 400,
+      "velocityX": -300,
+      "viewport": [
+        800,
+        600
+      ]
+    },
+    {
+      "scene": "GameScene",
+      "texture": "ship-viper",
+      "frame": 2,
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "origin": [
+        32,
+        32
+      ],
+      "body": [
+        24,
+        24
+      ],
+      "offset": [
+        20,
+        20
+      ],
+      "playerX": 380,
+      "velocityX": 300,
+      "viewport": [
+        800,
+        600
+      ]
+    }
+  ]
+}

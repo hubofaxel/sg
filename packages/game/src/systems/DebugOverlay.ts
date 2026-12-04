@@ -17,6 +17,7 @@ const SAMPLE_INTERVAL_MS = 250;
 
 export interface DebugOverlayConfig {
 	scene: Phaser.Scene;
+	onVisibilityChange: (visible: boolean) => void;
 	playerBullets: BulletPool;
 	enemyBullets: BulletPool;
 	enemies: Phaser.Physics.Arcade.Group;
@@ -24,6 +25,7 @@ export interface DebugOverlayConfig {
 
 export class DebugOverlay {
 	private scene: Phaser.Scene;
+	private onVisibilityChange: (visible: boolean) => void;
 	private text: Phaser.GameObjects.Text;
 	private visible = false;
 	private playerBullets: BulletPool;
@@ -34,6 +36,7 @@ export class DebugOverlay {
 
 	constructor(config: DebugOverlayConfig) {
 		this.scene = config.scene;
+		this.onVisibilityChange = config.onVisibilityChange;
 		this.playerBullets = config.playerBullets;
 		this.enemyBullets = config.enemyBullets;
 		this.enemies = config.enemies;
@@ -90,12 +93,14 @@ export class DebugOverlay {
 	}
 
 	destroy(): void {
+		this.setVisible(false);
 		this.toggleKey?.removeAllListeners();
 		this.text.destroy();
 	}
 
 	setVisible(visible: boolean): void {
 		this.visible = visible;
+		this.onVisibilityChange(visible);
 		this.text.setVisible(visible);
 		if (visible) {
 			this.lastSampleTime = 0;

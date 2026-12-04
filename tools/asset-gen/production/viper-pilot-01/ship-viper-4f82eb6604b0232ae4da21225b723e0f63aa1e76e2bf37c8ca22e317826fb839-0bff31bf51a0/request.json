@@ -1,0 +1,24 @@
+{
+  "batch": "viper-pilot-01",
+  "requestKey": "4f82eb6604b0232ae4da21225b723e0f63aa1e76e2bf37c8ca22e317826fb839",
+  "startedAt": "2026-12-04T03:06:04.903Z",
+  "asset": "ship-viper",
+  "endpoint": "/v1/images/edits",
+  "settings": {
+    "model": "gpt-image-2.6-sunburst",
+    "n": 1,
+    "size": "1536x1024",
+    "quality": "medium",
+    "complexity": "medium",
+    "background": "transparent",
+    "output_format": "png"
+  },
+  "prompt": "Player fighter ship sprite sheet, 3 frames side by side horizontally\n\nFrame 1: banking left (slight left tilt). Frame 2: neutral centered. Frame 3: banking right (slight right tilt). Sleek angular viper-class starfighter with a narrow nose, swept-back delta wings, and a bright cyan-blue engine exhaust glow. Cockpit canopy has a subtle green-tinted visor. Hull is silver-white with electric blue racing stripes. Fun, heroic, playful arcade spaceship — not realistic military. Each frame 64x64 pixels in a 192x64 sheet.\n\nStyle requirements: pixel art style. top-down vertical shoot-em-up (shmup) perspective. gameplay-first readability with crisp silhouettes. restrained color palette, max 16 colors per sprite. clean edges, no anti-aliasing between sprite and transparent background. no text, no labels, no watermarks, no UI elements. no border, no frame, no drop shadow. centered on canvas with ample transparent margin. single sprite or sprite sheet on fully transparent background. each frame clearly separated with consistent sizing. sharp pixel boundaries, nearest-neighbor style. visible at 32-64px game scale — bold shapes, not fine detail. sleek angular fighter silhouette with personality. visible cockpit/canopy area with tinted visor. bright engine glow at rear (cyan or blue). facing upward (ship nose points to top of image). heroic and fun — arcade spaceship, not military sim. silver-white or light-colored hull to stand out against dark space. Design this to read clearly at approximately 64x64 in-game scale. Use layered shapes, secondary breakup, and richer internal pixel structure while keeping the silhouette strong.\n\nImage 1: Approved shipped Viper sheet. Preserve the ship identity, pose order and relative scale shown in this image.\n\nClean up the silhouette and use larger blue and silver-white highlight clusters for readability. Preserve the pointed dark delta hull, green canopy, single cyan exhaust, electric-blue trim and upper-left lighting. Match the direction of each pose in the reference exactly. A strictly overhead view. Draw one complete ship centered in each equal-width third, all in a single horizontal row. Neutral nose points straight up. Leave clear transparent gutters. Keep the apparent scale of all three ships consistent. No floor, shadows, text or guide lines.",
+  "references": [
+    {
+      "file": "viper-v1.png",
+      "role": "Approved shipped Viper sheet. Preserve the ship identity, pose order and relative scale shown in this image.",
+      "sha256": "8acdbdc4744ac9e64466563cc0f39af543dbb9f4eb880d5ae123e08ba57447d0"
+    }
+  ]
+}

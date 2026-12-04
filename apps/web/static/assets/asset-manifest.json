@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"generatedAt": "2026-03-08T20:48:45.459Z",
+	"generatedAt": "2026-12-04T03:10:49.025Z",
 	"assets": [
 		{
 			"type": "sprite-sheet",
@@ -13,8 +13,8 @@
 				"margin": 0,
 				"spacing": 0
 			},
-			"sha256": "8acdbdc4744ac9e64466563cc0f39af543dbb9f4eb880d5ae123e08ba57447d0",
-			"bytes": 9602
+			"sha256": "0bff31bf51a0a84137c832470e36c26130c884f747e302ae96ffb013d3afb052",
+			"bytes": 1621
 		},
 		{
 			"type": "sprite-sheet",
