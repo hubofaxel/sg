@@ -60,7 +60,11 @@ export function promoteKey(key: string, timestamp?: string): void {
 		const existingData = fs.readFileSync(runtimePath);
 		const existingHash = crypto.createHash('sha256').update(existingData).digest('hex');
 
-		if (existingHash === existingSha) {
+		if (
+			existingHash === existingSha &&
+			candidate.metadata.accepted &&
+			!candidate.metadata.imageJob
+		) {
 			console.log(`SKIP: ${key} — staging candidate is identical to runtime file.`);
 			return;
 		}

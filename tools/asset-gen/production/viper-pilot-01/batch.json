@@ -1,0 +1,8 @@
+{
+  "batch": "viper-pilot-01",
+  "model": "gpt-image-2.6-sunburst",
+  "modelReview": {
+    "date": "2026-12-03",
+    "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst"
+  }
+}

@@ -34,7 +34,7 @@ Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find
 
 | Skill | Trigger |
 |---|---|
-| asset-generation | Asset Generation Patterns |
+| asset-generation | Read the [project asset workflow](../../../docs/asset-generation-advice.md) before generating images. It owns the art direction, Sunburst model decision, approved reference policy, batch commands and engine acceptance steps. Match the running game’s frame order, rendering scale, pivot and collision geometry. |
 | browser-debugging | Browser Debugging Workflow |
 | mobile-adaptation | Mobile Adaptation — Architecture Context |
 | monorepo-conventions | Monorepo Conventions |
@@ -78,7 +78,7 @@ Estimated instruction tokens loaded per agent session (~0.75 tokens/word). Root 
 
 | Agent | Agent def | Skills | Est. tokens |
 |---|---|---|---|
-| asset-pipeline | 499 | asset-generation (579), monorepo-conventions (165) | ~1.7k |
+| asset-pipeline | 81 | asset-generation (88), monorepo-conventions (165) | ~0.8k |
 | diagnostician | 241 | browser-debugging (474) | ~1.1k |
 | phaser-integrator | 295 | phaser4 (501), sveltekit-phaser-seam (418) | ~1.6k |
 | pr-shipper | 182 | trunk-based-dev (142) | ~0.8k |

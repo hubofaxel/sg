@@ -1,0 +1,26 @@
+{
+  "requestId": "req_c1186c8118b747309e1135f91d84810b",
+  "created": 1796353577,
+  "usage": {
+    "input_tokens": 535,
+    "input_tokens_details": {
+      "image_tokens": 48,
+      "text_tokens": 487
+    },
+    "output_tokens": 1132,
+    "output_tokens_details": {
+      "image_tokens": 1132,
+      "text_tokens": 0
+    },
+    "total_tokens": 1667
+  },
+  "backendVersion": null,
+  "size": "1536x1024",
+  "quality": "medium",
+  "background": "transparent",
+  "outputFormat": "png",
+  "finishedAt": "2026-12-04T03:06:17.983Z",
+  "sha256": "9699002586e9b9a4560f0ee5c85cd9d148a9eb8d5c45eb70092346ed78547229",
+  "bytes": 1152069,
+  "chargeUSD": null
+}

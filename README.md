@@ -36,6 +36,8 @@ mise exec -- pnpm dev
 
 Open [localhost:5173/play](http://localhost:5173/play) to play. Stop the foreground server with Ctrl-C. Before the first browser test, run `mise exec -- pnpm --filter @sg/web exec playwright install chromium`.
 
+The [image production workflow](docs/asset-generation-advice.md) covers reference edits, Viper frame geometry and inspection in Phaser.
+
 ## Commands
 
 | Command | Purpose |

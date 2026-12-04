@@ -50,7 +50,8 @@
 			"!**/build",
 			"!**/*.min.js",
 			"!**/pnpm-lock.yaml",
-			"!**/.claude"
+			"!**/.claude",
+			"!tools/asset-gen/production"
 		]
 	}
 }

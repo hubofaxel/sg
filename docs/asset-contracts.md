@@ -168,16 +168,9 @@ Derived icons (not in asset catalog — generated via `src/scripts/generate-icon
 2. Review against acceptance criteria
 3. Second pass: only re-run failed candidates at **high** quality
 
-### Model selection
+### Production workflow
 
-| Use case | Model | API |
-|---|---|---|
-| Canonical image assets | gpt-image-2.6-sunburst | images.generate |
-| Cheap ideation / drafts | gpt-image-2.6-flare | images.generate |
-| Frame variants from parent | gpt-image-2.6-sunburst | images.edit |
-| Lineage edits | gpt-image-2.6-sunburst | responses.create |
-| Sound effects | ElevenLabs | textToSoundEffects.convert |
-| Music | ElevenLabs | music.compose |
+Use the [Sunburst workflow](asset-generation-advice.md) for the pinned model, reference edits, batch receipts, Viper packing and engine review. Audio settings are in the [asset package guide](../tools/asset-gen/CLAUDE.md).
 
 ### Staging flow
 1. `generate` writes to `.work/staging/<key>/<timestamp>/`
