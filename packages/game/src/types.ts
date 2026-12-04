@@ -27,6 +27,7 @@ export interface TrialMetrics {
 		maxLives: number;
 		breachHint: string;
 		outcome: 'game-over' | 'pilot-complete' | null;
+		retryHint?: string;
 	};
 }
 

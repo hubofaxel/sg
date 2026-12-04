@@ -24,5 +24,10 @@ for (const [name, file] of [
 		await expect(result).toHaveAttribute('data-replay-status', 'passed');
 		await expect(result).toHaveAttribute('data-replay-tick', String(end.t));
 		await expect(result).toHaveAttribute('data-replay-hash', end.h);
+		if (name === 'idle') {
+			await expect(page.getByText('Click or press Space to watch again.')).toBeVisible();
+			await page.keyboard.press('Space');
+			await expect(page.locator('[data-flight-lives]')).toHaveAttribute('data-flight-lives', '3');
+		}
 	});
 }

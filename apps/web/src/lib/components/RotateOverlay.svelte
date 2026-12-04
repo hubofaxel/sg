@@ -36,6 +36,6 @@ $effect(() => {
 			<line x1="12" y1="18" x2="12" y2="18.01" stroke-width="2" stroke-linecap="round" />
 		</svg>
 		<p class="text-lg font-semibold text-white">Rotate your device</p>
-		<p class="text-sm text-white/70">This game is best played in landscape mode</p>
+		<p class="text-sm text-white/70">This campaign uses a landscape field.</p>
 	</div>
 {/if}

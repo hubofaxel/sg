@@ -34,7 +34,9 @@ test('the same phone can restart First Contact with the other field and matched 
 	await expect(gain).toHaveValue('1.05');
 	await page.getByRole('button', { name: 'Hide trial controls' }).tap();
 	await page.getByRole('button', { name: 'Pause game' }).tap();
-	await page.getByRole('button', { name: 'Resume game' }).last().tap();
+	const resume = page.getByRole('button', { name: 'Resume game' }).last();
+	await expect(resume).toHaveText('RESUME');
+	await resume.tap();
 	await page.getByRole('button', { name: 'Mute audio' }).tap();
 	await expect(page.getByRole('button', { name: 'Unmute audio' })).toBeVisible();
 });
@@ -83,4 +85,10 @@ test('a completed live trial exposes observer counts and a downloadable replay',
 		stateHash: end.h,
 		outcome: end.outcome,
 	});
+	await page.getByRole('button', { name: 'Hide trial controls' }).tap();
+	const result = page.getByRole('status').filter({ hasText: 'Flight over' });
+	await expect(result).toContainText('Tap the field to fly again.');
+	await expect(result).not.toContainText(/space|click/i);
+	await canvas.tap();
+	await expect(page.locator('[data-flight-lives]')).toHaveAttribute('data-flight-lives', '3');
 });

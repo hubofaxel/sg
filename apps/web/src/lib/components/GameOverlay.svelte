@@ -100,7 +100,7 @@ function toggleMute() {
 			<div class="pause-screen">
 				<p class="pause-text">PAUSED</p>
 				<button class="resume-btn" onclick={togglePause} aria-label="Resume game">
-					TAP TO RESUME
+					RESUME
 				</button>
 			</div>
 		{/if}

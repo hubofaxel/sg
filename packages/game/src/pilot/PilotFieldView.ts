@@ -188,14 +188,10 @@ export class PilotFieldView {
 		this.removeMissing(this.markers, active);
 	}
 
-	finish(state: SimState, again: () => void): void {
+	finish(state: SimState): void {
 		this.draw(state);
 		this.audio.stopMusic();
 		this.audio.playSfx(state.outcome === 'game-over' ? 'sfx-player-death' : 'sfx-stage-clear', 0.6);
-		this.scene.time.delayedCall(500, () => {
-			this.scene.input.keyboard?.once('keydown-SPACE', again);
-			this.scene.input.once('pointerdown', again);
-		});
 	}
 
 	destroy(): void {

@@ -58,7 +58,9 @@ $effect(() => {
 		<div class="result pointer-events-none absolute inset-0 z-10 grid place-content-center justify-items-center text-center font-mono" role="status">
 			<div class="border-t-2 border-cyan-300 bg-[#080d1bee] px-7 py-4 shadow-xl">
 				<h2 class="m-0 text-[clamp(1.45rem,4vw,2.5rem)] font-black tracking-tight text-slate-50">{flight.outcome === 'game-over' ? 'Flight over' : 'First Contact clear'}</h2>
-				<p class="mt-1 text-sm text-[#b1dbe8]">Tap the field or press Space to fly again.</p>
+				{#if flight.retryHint}
+					<p class="mt-1 text-sm text-[#b1dbe8]">{flight.retryHint}.</p>
+				{/if}
 			</div>
 		</div>
 	{/if}

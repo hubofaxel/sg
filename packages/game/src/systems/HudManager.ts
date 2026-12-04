@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { fieldPrompt } from './fieldPrompt';
 import { computeTextScaleFactor, HUD_TEXT_MIN_PX, scaleFontSize, scaleMargin } from './HudScale';
 import type { SafeAreaInsets } from './SafeAreaInsets';
 import { toWorldInsets, ZERO_INSETS } from './SafeAreaInsets';
@@ -128,7 +129,7 @@ export class HudManager {
 		});
 	}
 
-	showGameOver(score: number, currency: number, onRestart: () => void): void {
+	showGameOver(score: number, currency: number, onReturnToMenu: () => void): void {
 		const { width, height } = this.scene.scale;
 		const f = this.scaleFactor;
 
@@ -156,16 +157,17 @@ export class HudManager {
 			})
 			.setOrigin(0.5);
 
-		const restart = this.scene.add
-			.text(width / 2, height * 0.6, 'PRESS SPACE OR CLICK TO RESTART', {
+		const menuPrompt = this.scene.add
+			.text(width / 2, height * 0.6, fieldPrompt('return to the menu').toUpperCase(), {
 				fontSize: `${this.hudFontSize(BASE_PROMPT_SIZE)}px`,
 				fontFamily: 'monospace',
 				color: '#aaaaaa',
 			})
-			.setOrigin(0.5);
+			.setOrigin(0.5)
+			.setVisible(false);
 
 		this.scene.tweens.add({
-			targets: restart,
+			targets: menuPrompt,
 			alpha: 0.3,
 			duration: 800,
 			yoyo: true,
@@ -173,8 +175,9 @@ export class HudManager {
 		});
 
 		this.scene.time.delayedCall(500, () => {
-			this.scene.input.keyboard?.once('keydown-SPACE', onRestart);
-			this.scene.input.once('pointerdown', onRestart);
+			this.scene.input.keyboard?.once('keydown-SPACE', onReturnToMenu);
+			this.scene.input.once('pointerdown', onReturnToMenu);
+			menuPrompt.setVisible(true);
 		});
 	}
 
@@ -222,9 +225,9 @@ export class HudManager {
 				.setOrigin(0.5);
 		}
 
-		const promptText = hasNextStage
-			? 'PRESS SPACE OR CLICK FOR NEXT STAGE'
-			: 'PRESS SPACE OR CLICK TO CONTINUE';
+		const promptText = fieldPrompt(
+			hasNextStage ? 'start the next stage' : 'return to the menu',
+		).toUpperCase();
 
 		const cont = this.scene.add
 			.text(width / 2, height * 0.63, promptText, {
@@ -232,7 +235,8 @@ export class HudManager {
 				fontFamily: 'monospace',
 				color: '#aaaaaa',
 			})
-			.setOrigin(0.5);
+			.setOrigin(0.5)
+			.setVisible(false);
 
 		this.scene.tweens.add({
 			targets: cont,
@@ -245,6 +249,7 @@ export class HudManager {
 		this.scene.time.delayedCall(500, () => {
 			this.scene.input.keyboard?.once('keydown-SPACE', onContinue);
 			this.scene.input.once('pointerdown', onContinue);
+			cont.setVisible(true);
 		});
 	}
 

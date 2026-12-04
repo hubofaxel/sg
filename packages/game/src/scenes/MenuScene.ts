@@ -1,6 +1,7 @@
 import { firstContactContent } from '@sg/content';
 import * as Phaser from 'phaser';
 import type { GameEventBus } from '../events';
+import { fieldPrompt } from '../systems/fieldPrompt';
 import { computeTextScaleFactor, scaleFontSize } from '../systems/HudScale';
 import { SCENE_KEYS } from './index';
 
@@ -93,7 +94,7 @@ export class MenuScene extends Phaser.Scene {
 		// Launch prompt
 		const promptY = pilot ? 0.66 : this.lastScore != null ? 0.55 : 0.5;
 		this.promptText = this.add
-			.text(width / 2, height * promptY, 'TAP TO LAUNCH', {
+			.text(width / 2, height * promptY, fieldPrompt('launch').toUpperCase(), {
 				fontSize: `${scaleFontSize(18, textScale)}px`,
 				fontFamily: 'monospace',
 				color: pilot ? '#96eaff' : '#00ff88',

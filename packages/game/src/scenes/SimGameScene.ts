@@ -15,6 +15,7 @@ import type { GameEventBus } from '../events';
 import { FixedStepClock } from '../pilot/FixedStepClock';
 import { PilotFieldView } from '../pilot/PilotFieldView';
 import { loadPilotReplay } from '../pilot/replay';
+import { fieldPrompt } from '../systems/fieldPrompt';
 import { KeyboardInput } from '../systems/KeyboardInput';
 import { RelativeTouchInput } from '../systems/RelativeTouchInput';
 import type { GameMountOptions } from '../types';
@@ -38,6 +39,7 @@ export class SimGameScene extends Phaser.Scene {
 	private crossings = 0;
 	private side = 0;
 	private lastMetrics = '';
+	private retryHint?: string;
 	private gameEvents: SimEvent[] = [];
 
 	constructor() {
@@ -57,6 +59,7 @@ export class SimGameScene extends Phaser.Scene {
 		this.crossings = 0;
 		this.side = 0;
 		this.lastMetrics = '';
+		this.retryHint = undefined;
 		this.cursor = undefined;
 		this.recorder = undefined;
 		this.running = false;
@@ -157,7 +160,14 @@ export class SimGameScene extends Phaser.Scene {
 			}
 			this.running = false;
 			if (this.recorder) this.bus.emit('trial-recording', this.recorder.serialize(this.state));
-			this.field.finish(this.state, () => this.scene.restart());
+			this.field.finish(this.state);
+			this.time.delayedCall(500, () => {
+				const again = () => this.scene.restart();
+				this.input.keyboard?.once('keydown-SPACE', again);
+				this.input.once('pointerdown', again);
+				this.retryHint = fieldPrompt(this.cursor ? 'watch again' : 'fly again');
+				this.emitMetrics();
+			});
 		}
 	}
 
@@ -176,6 +186,7 @@ export class SimGameScene extends Phaser.Scene {
 				maxLives: this.sim.content.ship.baseStats.maxLives,
 				breachHint: this.field.breach.hint,
 				outcome: this.state.outcome,
+				retryHint: this.retryHint,
 			},
 		};
 		const key = JSON.stringify(metrics);
