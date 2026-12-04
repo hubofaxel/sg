@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { GameHandle } from '@sg/game';
 import { onDestroy, onMount } from 'svelte';
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 import { settings } from '../stores/settings.svelte';
 
 interface Props {
@@ -36,7 +36,7 @@ onMount(() => {
 	import('@sg/game').then(({ mountGame }) => {
 		const s = settings.value;
 		handle = mountGame(container, {
-			basePath: base,
+			basePath: resolve('/').replace(/\/$/, ''),
 			settings: {
 				masterVolume: s.masterVolume,
 				sfxVolume: s.sfxVolume,

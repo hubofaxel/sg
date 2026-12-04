@@ -63,10 +63,7 @@ You do NOT:
 - `docs/asset-contracts.md` — asset registry and acceptance criteria
 
 ## API Keys
-Keys are loaded via **direnv + gopass** — NOT `.env` files:
-- `ship-game/openai-api-key` and `ship-game/elevenlabs-api-key` in gopass
-- Loaded via `.envrc` at project root (direnv auto-activates on `cd`)
-- For CLI without direnv: `eval "$(direnv export bash)"` before running commands
+Supply provider credentials only to the generation command. See the API Keys section in `tools/asset-gen/CLAUDE.md`.
 
 ## Art direction
 - Style bible defines global + per-category directives

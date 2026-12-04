@@ -1,6 +1,6 @@
 # tools/asset-gen — AI asset generation pipeline
 
-- Generates pixel art assets via OpenAI gpt-image-1.5 / gpt-image-1-mini
+- Generates pixel art assets via OpenAI gpt-image-2.6-sunburst / gpt-image-2.6-flare
 - Generates audio (SFX + music) via ElevenLabs API
 - Builds and validates `asset-manifest.json` consumed by Phaser's loader
 - Three image lanes: generate (Lane A), edit (Lane B), direct sheet (Lane C)
@@ -45,12 +45,13 @@ Assets under ~32px in their shipped form default to **code-drawn** unless there 
 
 ## API Keys
 
-API keys are loaded via **direnv + gopass** (not `.env` files):
-- Keys stored in gopass: `ship-game/openai-api-key`, `ship-game/elevenlabs-api-key`
-- Loaded automatically via `.envrc` at project root when you `cd` into the repo
-- **Claude Code sessions**: `.claude/hooks/load-env.sh` writes direnv exports to `CLAUDE_ENV_FILE` on SessionStart — no manual `eval` needed
-- Run `direnv allow` once after cloning or modifying `.envrc`
-- The `src/index.ts` env loader reads `tools/asset-gen/.env` as a fallback only if env vars are not already set
+The generator reads `OPENAI_API_KEY` for images and `ELEVENLABS_API_KEY` for audio. Sound effects use `eleven_text_to_sound_v3`. Music uses `music_v2_5`; the boss score uses a five-chunk instrumental plan. Staging metadata records the selected media model. On the shared Mac, supply the required key to the individual generation command through the operator's 1Password reference file. From the game root, use:
+
+```sh
+op run --env-file /path/to/operator-references -- pnpm --filter @sg/asset-gen cli generate --key <asset-key>
+```
+
+Build, play, tests, and asset validation run without provider credentials.
 
 ## Key paths
 - `src/config/asset-catalog.ts` — single source of truth for every asset key (dimensions, generation params)

@@ -17,8 +17,8 @@
 		"@sg/contracts": "workspace:*"
 	},
 	"devDependencies": {
-		"svelte": "^5.51.0",
-		"svelte-check": "^4.4.2",
-		"typescript": "^5.9.3"
+		"svelte": "^5.60.1",
+		"svelte-check": "^4.7.9",
+		"typescript": "^6.0.3"
 	}
 }

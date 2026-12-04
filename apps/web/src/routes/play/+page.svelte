@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { GameHandle } from '@sg/game';
-import GameCanvas from '$lib/components/GameCanvas.svelte';
-import GameOverlay from '$lib/components/GameOverlay.svelte';
-import RotateOverlay from '$lib/components/RotateOverlay.svelte';
+import GameCanvas from '#lib/components/GameCanvas.svelte';
+import GameOverlay from '#lib/components/GameOverlay.svelte';
+import RotateOverlay from '#lib/components/RotateOverlay.svelte';
 
 let gameHandle: GameHandle | null = $state(null);
 </script>

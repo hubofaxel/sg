@@ -6,17 +6,12 @@ describe('ControlSchemeSchema', () => {
 		expect(ControlSchemeSchema.parse(value)).toBe(value);
 	});
 
-	it.each([
-		'gamepad',
-		'',
-		'WASD',
-		'keyboard',
-		123,
-		null,
-		undefined,
-	])('rejects invalid value: %s', (value) => {
-		expect(() => ControlSchemeSchema.parse(value)).toThrow();
-	});
+	it.each(['gamepad', '', 'WASD', 'keyboard', 123, null, undefined])(
+		'rejects invalid value: %s',
+		(value) => {
+			expect(() => ControlSchemeSchema.parse(value)).toThrow();
+		},
+	);
 });
 
 describe('GameSettingsSchema', () => {

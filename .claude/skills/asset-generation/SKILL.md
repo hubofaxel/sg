@@ -57,10 +57,10 @@ See `docs/vfx-prompt-library.md` for curated VFX prompt templates (explosions, h
 ### Image model selection
 | Use case | Model | API |
 |---|---|---|
-| Canonical assets | gpt-image-1.5 | images.generate |
-| Cheap ideation | gpt-image-1-mini | images.generate |
-| Frame variants | gpt-image-1.5 | images.edit |
-| Lineage edits | gpt-image-1.5 | responses.create |
+| Canonical assets | gpt-image-2.6-sunburst | images.generate |
+| Cheap ideation | gpt-image-2.6-flare | images.generate |
+| Frame variants | gpt-image-2.6-sunburst | images.edit |
+| Lineage edits | gpt-image-2.6-sunburst | responses.create |
 
 ### Audio Generation — ElevenLabs
 
@@ -86,10 +86,7 @@ All prompts compose with shared directives from `style-bible.ts`:
 Scale hints are auto-appended by `buildPrompt()` based on `frameWidth` — no manual scale modifiers needed.
 
 ### API Keys
-Keys loaded via **direnv + gopass** (not `.env` files):
-- `ship-game/openai-api-key` and `ship-game/elevenlabs-api-key` in gopass
-- Auto-loaded by `.envrc` at project root via `direnv`
-- For CLI without direnv: `eval "$(direnv export bash)"` before commands
+Supply provider credentials only to the generation command. See the API Keys section in `tools/asset-gen/CLAUDE.md`.
 
 ### Image post-processing
 The `generate` command auto-resizes OpenAI output (1024x1024) to correct sheet dimensions:

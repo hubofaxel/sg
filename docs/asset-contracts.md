@@ -172,10 +172,10 @@ Derived icons (not in asset catalog — generated via `src/scripts/generate-icon
 
 | Use case | Model | API |
 |---|---|---|
-| Canonical image assets | gpt-image-1.5 | images.generate |
-| Cheap ideation / drafts | gpt-image-1-mini | images.generate |
-| Frame variants from parent | gpt-image-1.5 | images.edit |
-| Lineage edits | gpt-image-1.5 | responses.create |
+| Canonical image assets | gpt-image-2.6-sunburst | images.generate |
+| Cheap ideation / drafts | gpt-image-2.6-flare | images.generate |
+| Frame variants from parent | gpt-image-2.6-sunburst | images.edit |
+| Lineage edits | gpt-image-2.6-sunburst | responses.create |
 | Sound effects | ElevenLabs | textToSoundEffects.convert |
 | Music | ElevenLabs | music.compose |
 

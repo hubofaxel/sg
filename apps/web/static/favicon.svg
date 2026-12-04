@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Ship Game</title>
   <!-- Ship Game favicon — delta-wing starfighter silhouette -->
   <!-- Fuselage -->
   <path d="M16 3 L14 10 L12 14 L14 18 L14 24 L16 26 L18 24 L18 18 L20 14 L18 10 Z" fill="#c0c8d0"/>

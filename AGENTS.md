@@ -3,13 +3,21 @@
 > Auto-generated from `.claude/` source files. Do not edit manually.
 > Run `pnpm agents:sync` to regenerate.
 
+## Work in this checkout
+
+Read `README.md` for setup and the nearest package guide for the files being changed. Select the intended contributor's checkout before editing. On the shared Mac, verify `git var GIT_AUTHOR_IDENT` and `git gh api user --jq .login` before publishing under that account.
+
+Use the Node and pnpm versions declared in `.mise.toml`. Install with `mise exec -- pnpm install --frozen-lockfile`. For browser tests, install Chromium once with `mise exec -- pnpm --filter @sg/web exec playwright install chromium`. Run `mise exec -- pnpm validate` for type checks, lint, build, unit and browser tests, asset validation, and architecture checks. Those commands work without provider credentials.
+
+Review release notes before refreshing tool pins. Use `pnpm -r outdated` to find changes and `pnpm audit` to check the resulting lockfile. Keep the public Pages base path in the build smoke test.
+
 ## Agents
 
 | Agent | Model | Memory | Description |
 |---|---|---|---|
 | asset-pipeline | opus | project | Manages asset generation, manifests, and placeholder pipeline |
 | diagnostician | sonnet | project | Diagnoses runtime errors by reading dev server logs, browser console, and network state. Delegate when something renders wrong or crashes. |
-| phaser-integrator | opus | project | Implements Phaser 4 RC game features within the isolation boundary |
+| phaser-integrator | opus | project | Implements Phaser 4.2 game features within the isolation boundary |
 | pr-shipper | sonnet | - | Atomic trunk-based shipping — branch, commit, land |
 | schema-validator | sonnet | - | Validates content JSON against Zod 4 contracts and enforces schema-first development |
 | svelte-shell | sonnet | - | Builds and maintains the SvelteKit app shell around the Phaser game |
@@ -20,7 +28,6 @@
 | Agent | MCP Servers |
 |---|---|
 | diagnostician | chrome-devtools |
-| pr-shipper | github |
 | test-runner | playwright |
 
 ## Skills (`.claude/skills/`)
@@ -31,7 +38,7 @@
 | browser-debugging | Browser Debugging Workflow |
 | mobile-adaptation | Mobile Adaptation — Architecture Context |
 | monorepo-conventions | Monorepo Conventions |
-| phaser4-rc | Phaser 4 RC — Working Notes |
+| phaser4 | Phaser 4.2 — Working Notes |
 | pwa-delivery | PWA Delivery with @vite-pwa/sveltekit |
 | sveltekit-phaser-seam | SvelteKit <-> Phaser Integration Seam |
 | trunk-based-dev | Trunk-Based Development |
@@ -41,8 +48,7 @@
 
 | Hook | Matcher | Action |
 |---|---|---|
-| SessionStart | cli | Load direnv env vars via CLAUDE_ENV_FILE |
-| SessionStart | cli | Warn if dev server is not running |
+| SessionStart | startup|resume | Warn if dev server is not running |
 | SubagentStart | * | Log subagent start to .dev-logs/agent-sessions.jsonl |
 | SubagentStop | * | Log subagent stop to .dev-logs/agent-sessions.jsonl |
 | PreToolUse | Edit|MultiEdit|Write | Block edits on main branch |
@@ -72,10 +78,10 @@ Estimated instruction tokens loaded per agent session (~0.75 tokens/word). Root 
 
 | Agent | Agent def | Skills | Est. tokens |
 |---|---|---|---|
-| asset-pipeline | 518 | asset-generation (594), monorepo-conventions (165) | ~1.7k |
+| asset-pipeline | 499 | asset-generation (579), monorepo-conventions (165) | ~1.7k |
 | diagnostician | 241 | browser-debugging (474) | ~1.1k |
-| phaser-integrator | 300 | phaser4-rc (505), sveltekit-phaser-seam (418) | ~1.7k |
-| pr-shipper | 167 | trunk-based-dev (142) | ~0.7k |
+| phaser-integrator | 295 | phaser4 (501), sveltekit-phaser-seam (418) | ~1.6k |
+| pr-shipper | 182 | trunk-based-dev (142) | ~0.8k |
 | schema-validator | 117 | zod4-content-schemas (211) | ~0.8k |
 | svelte-shell | 180 | monorepo-conventions (165), sveltekit-phaser-seam (418) | ~1.2k |
 | test-runner | 129 | (none) | ~0.6k |

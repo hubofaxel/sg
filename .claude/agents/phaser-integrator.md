@@ -1,11 +1,11 @@
 ---
 name: phaser-integrator
-description: Implements Phaser 4 RC game features within the isolation boundary
+description: Implements Phaser 4.2 game features within the isolation boundary
 tools: Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 model: opus
 memory: project
 skills:
-  - phaser4-rc
+  - phaser4
   - sveltekit-phaser-seam
 ---
 
@@ -34,7 +34,7 @@ When creating a new scene:
 4. Add mount/unmount test coverage
 5. Verify clean destroy behavior (no orphaned listeners, textures, or timers)
 
-Phaser 4 is RC — check the phaser4-rc skill for known API quirks before using any unfamiliar API.
+Check the phaser4 skill for known API quirks before using any unfamiliar API.
 
 ## Asset boundaries
 - Wire existing assets by key — never hardcode file paths
@@ -48,7 +48,7 @@ Package scope is `@sg/` — not `@ship-game/`.
 ## Memory
 
 After completing a task, update your agent memory with:
-- Phaser 4 RC API quirks or workarounds discovered
+- Phaser 4.2 API quirks or workarounds discovered
 - Scene wiring patterns that took multiple iterations
 - File paths and system relationships that weren't obvious
 - Decisions made and their rationale

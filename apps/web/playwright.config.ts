@@ -3,9 +3,9 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
 	testDir: 'tests',
 	webServer: {
-		command: 'pnpm run build && pnpm run preview',
+		command: 'pnpm run build && pnpm run preview --strictPort',
 		port: 4173,
-		reuseExistingServer: !process.env.CI,
+		reuseExistingServer: false,
 	},
 	use: {
 		baseURL: 'http://localhost:4173',

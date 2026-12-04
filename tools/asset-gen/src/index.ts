@@ -7,22 +7,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// Load .env from package root (tools/asset-gen/.env)
-const envPath = resolve(import.meta.dirname, '../.env');
-if (existsSync(envPath)) {
-	for (const line of readFileSync(envPath, 'utf-8').split('\n')) {
-		const trimmed = line.trim();
-		if (!trimmed || trimmed.startsWith('#')) continue;
-		const eqIdx = trimmed.indexOf('=');
-		if (eqIdx === -1) continue;
-		const key = trimmed.slice(0, eqIdx).trim();
-		const value = trimmed.slice(eqIdx + 1).trim();
-		if (!process.env[key]) {
-			process.env[key] = value;
-		}
-	}
-}
-
 const [command, ...args] = process.argv.slice(2);
 
 function parseFlag(flag: string): string | undefined {
@@ -35,9 +19,28 @@ function hasFlag(flag: string): boolean {
 	return args.includes(flag);
 }
 
+function loadGenerationEnv(): void {
+	// Load .env from package root (tools/asset-gen/.env)
+	const envPath = resolve(import.meta.dirname, '../.env');
+	if (existsSync(envPath)) {
+		for (const line of readFileSync(envPath, 'utf-8').split('\n')) {
+			const trimmed = line.trim();
+			if (!trimmed || trimmed.startsWith('#')) continue;
+			const eqIdx = trimmed.indexOf('=');
+			if (eqIdx === -1) continue;
+			const key = trimmed.slice(0, eqIdx).trim();
+			const value = trimmed.slice(eqIdx + 1).trim();
+			if (!process.env[key]) {
+				process.env[key] = value;
+			}
+		}
+	}
+}
+
 async function main(): Promise<void> {
 	switch (command) {
 		case 'generate': {
+			loadGenerationEnv();
 			const { generateAll, generateKey } = await import('./commands/generate.js');
 			const key = parseFlag('--key');
 			if (hasFlag('--all') || !key) {

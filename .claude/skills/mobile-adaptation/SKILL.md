@@ -50,7 +50,7 @@ Three adapters:
 - `TouchInput` — floating joystick, `isPositionDelta: false`, velocity-based
 - `RelativeTouchInput` — 1:1 finger tracking (Pew Pew style), `isPositionDelta: true`, position delta
 
-All use DOM pointer events on the canvas (not Phaser's input system) for reliable touch in Phaser 4 RC. All emit `fireHeld: true` unconditionally (auto-fire). Touch adapters restrict activation to left half of canvas (`x < width / 2`).
+All use DOM pointer events on the canvas (not Phaser's input system) for reliable touch in Phaser 4.2. All emit `fireHeld: true` unconditionally (auto-fire). Touch adapters restrict activation to left half of canvas (`x < width / 2`).
 
 **`isPositionDelta` branching in GameScene:** When true, `handleMovement()` applies moveVector as `player.x += delta` (clamped to world bounds). When false, applies as `body.setVelocity(vx, vy)`.
 

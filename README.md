@@ -9,7 +9,7 @@ Web-first, pixel art, data-driven. Play in the browser, install as a PWA.
 | Layer | Technology |
 |---|---|
 | App shell | SvelteKit + Svelte 5 |
-| Game engine | Phaser 4 RC |
+| Game engine | Phaser 4.2 |
 | Schemas | Zod 4 |
 | Tooling | pnpm workspaces, Biome, Vitest |
 | Asset pipeline | OpenAI (sprites) + ElevenLabs (audio) |
@@ -29,11 +29,12 @@ tools/scripts/     Dev server, build, and utility scripts
 ## Quick Start
 
 ```bash
-pnpm install
-pnpm dev
+mise install
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm dev
 ```
 
-Open [localhost:5173/play](http://localhost:5173/play) to play.
+Open [localhost:5173/play](http://localhost:5173/play) to play. Stop the foreground server with Ctrl-C. Before the first browser test, run `mise exec -- pnpm --filter @sg/web exec playwright install chromium`.
 
 ## Commands
 
@@ -59,7 +60,7 @@ No Phaser types leak outside `packages/game`. All content validates against `@sg
 
 ## Development
 
-- **Node 24** via mise
+- **Node 26 LTS and pnpm 12** via mise
 - **Biome** for formatting and linting (not Prettier, not ESLint)
 - **Conventional commits**: `type(scope): description`
 - **Trunk-based development**: short-lived feature branches, atomic PRs

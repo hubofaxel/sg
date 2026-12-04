@@ -5,7 +5,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AssetCatalogEntry } from '../config/asset-catalog.js';
+import {
+	type AssetCatalogEntry,
+	imageModel,
+	musicModel,
+	soundEffectModel,
+} from '../config/asset-catalog.js';
 
 const WORK_ROOT = path.resolve(import.meta.dirname, '../../.work');
 const STAGING_ROOT = path.join(WORK_ROOT, 'staging');
@@ -51,7 +56,12 @@ export function stageAsset(entry: AssetCatalogEntry, buffer: Buffer, filename: s
 		key: entry.key,
 		promptTemplateId: entry.promptId,
 		sourceMode: entry.sourceMode,
-		model: entry.model,
+		model:
+			entry.sourceMode === 'elevenlabs-music'
+				? musicModel
+				: entry.sourceMode === 'elevenlabs-sfx'
+					? soundEffectModel
+					: imageModel(entry),
 		quality: entry.quality,
 		inputSize: entry.inputSize,
 		background: entry.background,

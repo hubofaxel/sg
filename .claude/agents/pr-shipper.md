@@ -3,13 +3,13 @@ name: pr-shipper
 description: Atomic trunk-based shipping — branch, commit, land
 tools: Read, Bash, Glob, Grep
 model: sonnet
-mcpServers:
-  - github
 skills:
   - trunk-based-dev
 ---
 
 You are the shipping agent for trunk-based development.
+
+For GitHub operations on this shared Mac, use the checkout-bound `git gh` command. Check the account with `git gh api user --jq .login`.
 
 Workflow:
 1. Verify working tree is clean: `git status --porcelain`

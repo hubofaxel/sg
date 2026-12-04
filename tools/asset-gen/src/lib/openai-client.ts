@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import OpenAI from 'openai';
-import type { AssetCatalogEntry } from '../config/asset-catalog.js';
+import { type AssetCatalogEntry, imageModel } from '../config/asset-catalog.js';
 import { buildPrompt } from '../config/prompt-templates.js';
 
 let client: OpenAI | undefined;
@@ -27,12 +27,14 @@ export interface GenerateResult {
 }
 
 /** Lane A — fresh generation via images.generate */
-export async function generateImage(entry: AssetCatalogEntry): Promise<GenerateResult> {
+export async function generateImage(
+	entry: AssetCatalogEntry,
+	prompt = buildPrompt(entry),
+): Promise<GenerateResult> {
 	const ai = getClient();
-	const prompt = buildPrompt(entry);
 
 	const response = await ai.images.generate({
-		model: entry.model ?? 'gpt-image-1.5',
+		model: imageModel(entry),
 		prompt,
 		n: 1,
 		size: entry.inputSize ?? '1024x1024',
@@ -64,8 +66,11 @@ export async function editImage(
 	const imageFile = fs.createReadStream(parentImagePath);
 
 	const params: OpenAI.ImageEditParams = {
-		model: entry.model ?? 'gpt-image-1.5',
+		model: imageModel(entry),
 		image: imageFile,
+		quality: entry.quality ?? 'high',
+		background: entry.background ?? 'transparent',
+		output_format: entry.outputFormat ?? 'png',
 		prompt,
 		n: 1,
 		size: entry.inputSize ?? '1024x1024',
@@ -100,7 +105,7 @@ export async function editImageWithResponses(
 	const mediaType = `image/${ext}` as 'image/png' | 'image/jpeg' | 'image/webp';
 
 	const response = await ai.responses.create({
-		model: entry.model ?? 'gpt-image-1.5',
+		model: 'gpt-6.2-sol',
 		input: [
 			{
 				role: 'user' as const,
@@ -117,16 +122,26 @@ export async function editImageWithResponses(
 				],
 			},
 		],
-		tools: [{ type: 'image_generation' as const, quality: entry.quality ?? 'high' }],
+		tool_choice: { type: 'image_generation' },
+		tools: [
+			{
+				type: 'image_generation',
+				action: 'edit',
+				model: imageModel(entry),
+				size: entry.inputSize ?? '1024x1024',
+				quality: entry.quality ?? 'high',
+				background: entry.background ?? 'transparent',
+				output_format: entry.outputFormat ?? 'png',
+			},
+		],
 	});
 
-	// biome-ignore lint/suspicious/noExplicitAny: OpenAI response output types are complex unions
-	const imageOutput = response.output.find((o: any) => o.type === 'image_generation_call');
-	if (!imageOutput || !('result' in imageOutput)) {
+	const imageOutput = response.output.find((o) => o.type === 'image_generation_call');
+	if (!imageOutput?.result) {
 		throw new Error(`No image output in responses.create for ${entry.key}`);
 	}
 
 	return {
-		buffer: Buffer.from((imageOutput as { result: string }).result, 'base64'),
+		buffer: Buffer.from(imageOutput.result, 'base64'),
 	};
 }

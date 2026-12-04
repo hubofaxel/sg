@@ -2,7 +2,7 @@ Scaffold the complete ship-game monorepo from scratch.
 
 Follow these steps exactly:
 
-1. Verify Node 24 LTS is active: `node --version` (must be 24.x)
+1. Verify the project’s Node and pnpm versions with `mise exec -- node --version` and `mise exec -- pnpm --version`
 2. Enable Corepack and pin pnpm 10: `corepack enable && corepack use pnpm@latest-10`
 3. Create `pnpm-workspace.yaml` with `packages: [apps/*, packages/*, tools/*]`
 4. Scaffold SvelteKit: `npx sv create apps/web` (TypeScript, minimal template)
@@ -14,7 +14,7 @@ Follow these steps exactly:
    - `tools/scripts/` with `package.json`
    - `tools/asset-gen/` with `package.json`, `tsconfig.json`, `src/index.ts`
 6. Add root `biome.json`
-7. Install Phaser 4 RC exact: `pnpm --filter @sg/game add phaser@4.0.0-rc.6`
+7. Install the exact Phaser version with `pnpm --filter @sg/game add --save-exact phaser@4.2.1`
 8. Install Zod 4: `pnpm --filter @sg/contracts add zod@4`
 9. Install Tailwind 4: `pnpm --filter @sg/web add -D tailwindcss @tailwindcss/vite`
 10. Install Vitest 4 and Biome at workspace root

@@ -3,6 +3,8 @@
 // Maps content data keys to generation parameters and output paths
 // ---------------------------------------------------------------------------
 
+import type { ElevenLabs } from '@elevenlabs/elevenlabs-js';
+
 export type AssetKind = 'sprite-sheet' | 'image' | 'audio';
 export type AssetGroup =
 	| 'ships'
@@ -22,7 +24,15 @@ export type SourceMode =
 	| 'elevenlabs-sfx'
 	| 'elevenlabs-music';
 export type GenerationTier = 'cheap' | 'canonical';
-export type OpenAIModel = 'gpt-image-1.5' | 'gpt-image-1-mini';
+const canonicalImageModel = 'gpt-image-2.6-sunburst';
+const draftImageModel = 'gpt-image-2.6-flare';
+export const soundEffectModel = 'eleven_text_to_sound_v3';
+export const musicModel = 'music_v2_5';
+export type OpenAIModel = typeof canonicalImageModel | typeof draftImageModel;
+
+export function imageModel(entry: AssetCatalogEntry): OpenAIModel {
+	return entry.model ?? (entry.generationTier === 'cheap' ? draftImageModel : canonicalImageModel);
+}
 export type OpenAIApi = 'images.generate' | 'images.edit' | 'responses.create';
 export type InputSize = '1024x1024' | '1536x1024' | '1024x1536';
 export type ImageQuality = 'low' | 'medium' | 'high' | 'auto';
@@ -64,8 +74,7 @@ export interface AssetCatalogEntry {
 	musicLengthMs?: number;
 
 	// music composition plan (ElevenLabs music.compose)
-	// biome-ignore lint/suspicious/noExplicitAny: ElevenLabs composition plan is a freeform JSON structure
-	compositionPlan?: any;
+	compositionPlan?: ElevenLabs.CompositionPlan;
 
 	// lineage
 	parentKey?: string;
@@ -78,6 +87,30 @@ export const CURRENT_PHASE = 8;
 
 // Catalog entries — 31 asset keys total (23 shipped + 5 future phases + 3 branding)
 // ---------------------------------------------------------------------------
+
+const bossStyles = [
+	'aggressive synthwave',
+	'boss battle intensity',
+	'instrumental only',
+	'146 BPM',
+	'E minor',
+	'driving analog bass pulse',
+	'gated snare hits',
+	'sharp arpeggiated synths',
+	'dark heroic tone',
+	'arcade shooter energy',
+];
+const bossExcludedStyles = [
+	'vocals',
+	'singing',
+	'lyrics',
+	'acoustic instruments',
+	'gentle',
+	'ambient',
+	'lo-fi',
+	'jazz',
+	'country',
+];
 
 export const ASSET_CATALOG: AssetCatalogEntry[] = [
 	// --- Ships ---
@@ -93,7 +126,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 64,
 		frameCount: 3,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -114,7 +146,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 48,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -133,7 +164,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 48,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -152,7 +182,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 64,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -171,7 +200,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 48,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -190,7 +218,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 48,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -211,7 +238,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 128,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -228,7 +254,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		generationTier: 'canonical',
 		promptId: 'bg-starfield-sparse',
 		outputPath: 'backgrounds/bg-starfield-sparse.png',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1536x1024',
 		quality: 'high',
@@ -243,7 +268,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		generationTier: 'canonical',
 		promptId: 'bg-starfield-dense',
 		outputPath: 'backgrounds/bg-starfield-dense.png',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1536x1024',
 		quality: 'high',
@@ -258,7 +282,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		generationTier: 'canonical',
 		promptId: 'bg-endless-void',
 		outputPath: 'backgrounds/bg-endless-void.png',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1536x1024',
 		quality: 'high',
@@ -418,91 +441,68 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		musicLengthMs: 75_000,
 		phase: 10,
 		compositionPlan: {
-			positiveGlobalStyles: [
-				'aggressive synthwave',
-				'boss battle intensity',
-				'instrumental only',
-				'146 BPM',
-				'E minor',
-				'driving analog bass pulse',
-				'gated snare hits',
-				'sharp arpeggiated synths',
-				'dark heroic tone',
-				'arcade shooter energy',
-			],
-			negativeGlobalStyles: [
-				'vocals',
-				'singing',
-				'lyrics',
-				'acoustic instruments',
-				'gentle',
-				'ambient',
-				'lo-fi',
-				'jazz',
-				'country',
-			],
-			sections: [
+			chunks: [
 				{
-					sectionName: 'Tension Intro',
-					positiveLocalStyles: [
+					text: '[Tension Intro]',
+					positiveStyles: [
+						...bossStyles,
 						'building tension',
 						'sparse ominous synth pad',
 						'rising filtered bass',
 						'subtle rhythmic pulse emerging',
 					],
-					negativeLocalStyles: ['full drums', 'bright leads'],
+					negativeStyles: [...bossExcludedStyles, 'full drums', 'bright leads'],
 					durationMs: 10_000,
-					lines: [],
 				},
 				{
-					sectionName: 'Locked Groove',
-					positiveLocalStyles: [
+					text: '[Locked Groove]',
+					positiveStyles: [
+						...bossStyles,
 						'full drums enter',
 						'driving four-on-the-floor kick',
 						'locked bass groove',
 						'stabbing synth chords',
 						'combat intensity',
 					],
-					negativeLocalStyles: ['breakdown', 'sparse'],
+					negativeStyles: [...bossExcludedStyles, 'breakdown', 'sparse'],
 					durationMs: 20_000,
-					lines: [],
 				},
 				{
-					sectionName: 'Escalation',
-					positiveLocalStyles: [
+					text: '[Escalation]',
+					positiveStyles: [
+						...bossStyles,
 						'rising arpeggiated lead',
 						'increasing urgency',
 						'layered synths',
 						'snare rolls building',
 						'maximum energy',
 					],
-					negativeLocalStyles: ['calm', 'dropping energy'],
+					negativeStyles: [...bossExcludedStyles, 'calm', 'dropping energy'],
 					durationMs: 20_000,
-					lines: [],
 				},
 				{
-					sectionName: 'Breakdown',
-					positiveLocalStyles: [
+					text: '[Breakdown]',
+					positiveStyles: [
+						...bossStyles,
 						'brief rhythmic breakdown',
 						'bass pulse only',
 						'filtered sweep',
 						'tension before re-entry',
 					],
-					negativeLocalStyles: ['full arrangement', 'climax'],
+					negativeStyles: [...bossExcludedStyles, 'full arrangement', 'climax'],
 					durationMs: 5_000,
-					lines: [],
 				},
 				{
-					sectionName: 'Re-entry & Loop',
-					positiveLocalStyles: [
+					text: '[Re-entry & Loop]',
+					positiveStyles: [
+						...bossStyles,
 						'full energy return',
 						'aggressive lead synth',
 						'driving rhythm',
 						'ending that transitions smoothly back to locked groove',
 					],
-					negativeLocalStyles: ['fade out', 'winding down'],
+					negativeStyles: [...bossExcludedStyles, 'fade out', 'winding down'],
 					durationMs: 20_000,
-					lines: [],
 				},
 			],
 		},
@@ -545,7 +545,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		frameHeight: 32,
 		frameCount: 2,
 		frameOrder: 'horizontal',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -563,7 +562,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		generationTier: 'canonical',
 		promptId: 'logo-mark',
 		outputPath: 'branding/logo-mark.png',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1024x1024',
 		quality: 'high',
@@ -578,7 +576,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		generationTier: 'canonical',
 		promptId: 'logo-wordmark',
 		outputPath: 'branding/logo-wordmark.png',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1536x1024',
 		quality: 'high',
@@ -593,7 +590,6 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
 		generationTier: 'canonical',
 		promptId: 'og-image',
 		outputPath: 'branding/og-image.png',
-		model: 'gpt-image-1.5',
 		api: 'images.generate',
 		inputSize: '1536x1024',
 		quality: 'high',

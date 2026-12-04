@@ -1,9 +1,9 @@
 ---
-name: phaser4-rc
-description: Phaser 4 RC API patterns, known issues, and migration notes from Phaser 3. Load when working on any file in packages/game/.
+name: phaser4
+description: Phaser 4.2 API patterns, known issues, and migration notes from Phaser 3. Load when working on any file in packages/game/.
 ---
 
-## Phaser 4 RC — Working Notes
+## Phaser 4.2 — Working Notes
 
 ### Critical differences from Phaser 3
 - Scene lifecycle: `init()` -> `preload()` -> `create()` -> `update(time, delta)`
@@ -13,7 +13,7 @@ description: Phaser 4 RC API patterns, known issues, and migration notes from Ph
 - Texture manager: `this.textures.addBase64()` is async in v4
 
 ### Pinning strategy
-- `package.json` must use exact version: `"phaser": "4.0.0-rc.6"` (no caret, no tilde)
+- `package.json` must use exact version: `"phaser": "4.2.1"` (no caret, no tilde)
 - Before any Phaser API call you're unsure about, grep `node_modules/phaser/types/` for the signature
 
 ### Mount/unmount contract
@@ -48,7 +48,7 @@ export function mountGame(
 
 ## Scale Manager Events (Mobile)
 
-Phaser 4 RC Scale Manager emits events on resize and orientation change:
+Phaser 4.2 Scale Manager emits events on resize and orientation change:
 
 ```typescript
 // Subscribe in scene create()
@@ -90,9 +90,9 @@ The event name format is `changedata-<key>` where `<key>` is the exact string us
 
 **Caution:** Registry values are untyped (`any`). The subscribing system must validate or cast. Do not store complex objects with methods — use plain data (numbers, strings, simple objects).
 
-## Pointer Events in Phaser 4 RC
+## Pointer Events in Phaser 4.2
 
-Phaser 4 RC uses Pointer Events API internally when available (falls back to mouse/touch events on older browsers). Relevant for touch input:
+Phaser 4.2 uses Pointer Events API internally when available (falls back to mouse/touch events on older browsers). Relevant for touch input:
 
 - `this.input.on('pointerdown', callback)` — fires for all pointer types (mouse, touch, pen)
 - `this.input.on('pointermove', callback)` — fires for active pointers

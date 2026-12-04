@@ -1,6 +1,6 @@
 <script lang="ts">
-import { base } from '$app/paths';
-import { settings } from '$lib/stores/settings.svelte';
+import { settings } from '#lib/stores/settings.svelte.js';
+import { resolve } from '$app/paths';
 
 function setVolume(key: 'masterVolume' | 'sfxVolume' | 'musicVolume', e: Event) {
 	const input = e.target as HTMLInputElement;
@@ -23,7 +23,7 @@ function resetDefaults() {
 
 <div class="settings-page">
 	<header>
-		<a href="{base}/" class="back-link">&larr; BACK</a>
+		<a href={resolve('/')} class="back-link">&larr; BACK</a>
 		<h1>SETTINGS</h1>
 	</header>
 
